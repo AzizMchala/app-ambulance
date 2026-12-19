@@ -19,6 +19,7 @@ import '../controllers/sos_location_controller.dart';
 import '../controllers/sos_submission_controller.dart';
 import '../providers/sos_providers.dart';
 import '../sos_paths.dart';
+import '../widgets/available_ambulances_card.dart';
 import '../widgets/location_status_card.dart';
 import '../widgets/sos_status_style.dart';
 
@@ -168,6 +169,8 @@ class _SosReviewScreenState extends ConsumerState<SosReviewScreen> {
                     const SizedBox(height: AppSpace.x4),
                     _SendFailure(failure: submission.failure),
                   ],
+                  const SizedBox(height: AppSpace.x4),
+                  const AvailableAmbulancesCard(),
                 ],
               ),
             ),

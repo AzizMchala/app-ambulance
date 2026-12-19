@@ -24,13 +24,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonSeeDetails => 'Voir les détails';
 
   @override
-  String get errorNetwork => 'Pas de connexion au serveur. Vérifiez votre réseau.';
+  String get errorNetwork =>
+      'Pas de connexion au serveur. Vérifiez votre réseau.';
 
   @override
   String get errorTimeout => 'Le serveur met trop de temps à répondre.';
 
   @override
-  String get errorUnauthenticated => 'Votre session a expiré. Reconnectez-vous.';
+  String get errorUnauthenticated =>
+      'Votre session a expiré. Reconnectez-vous.';
 
   @override
   String get errorForbidden => 'Vous n\'avez pas accès à cette ressource.';
@@ -42,16 +44,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorValidation => 'Certaines informations sont invalides.';
 
   @override
-  String get errorServer => 'Le serveur a rencontré une erreur. Réessayez dans un instant.';
+  String get errorServer =>
+      'Le serveur a rencontré une erreur. Réessayez dans un instant.';
 
   @override
   String get errorUnexpected => 'Une erreur inattendue est survenue.';
 
   @override
-  String get errorSosAlreadyActive => 'Vous avez déjà une demande SOS en cours.';
+  String get errorSosAlreadyActive =>
+      'Vous avez déjà une demande SOS en cours.';
 
   @override
-  String get errorInvalidTransition => 'Cette demande ne peut plus être modifiée.';
+  String get errorInvalidTransition =>
+      'Cette demande ne peut plus être modifiée.';
 
   @override
   String get authLoginTitle => 'Connexion';
@@ -78,7 +83,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authRegisterTitle => 'Créer un compte';
 
   @override
-  String get authRegisterSubtitle => 'Quelques informations pour vous identifier auprès des secours.';
+  String get authRegisterSubtitle =>
+      'Quelques informations pour vous identifier auprès des secours.';
 
   @override
   String get authFullName => 'Nom complet';
@@ -125,7 +131,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sosButtonHint => 'Préparer une alerte';
 
   @override
-  String get sosButtonSemantics => 'Bouton SOS. Ouvre la vérification de l\'alerte avant envoi.';
+  String get sosButtonSemantics =>
+      'Bouton SOS. Ouvre la vérification de l\'alerte avant envoi.';
 
   @override
   String get locationTitle => 'Votre position';
@@ -156,13 +163,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get locationServiceOff => 'La localisation est désactivée';
 
   @override
-  String get locationServiceOffHint => 'Activez-la pour joindre votre position à l\'alerte.';
+  String get locationServiceOffHint =>
+      'Activez-la pour joindre votre position à l\'alerte.';
 
   @override
   String get locationPermissionNeeded => 'Autorisation nécessaire';
 
   @override
-  String get locationPermissionNeededHint => 'Votre position aide les secours à vous trouver plus vite.';
+  String get locationPermissionNeededHint =>
+      'Votre position aide les secours à vous trouver plus vite.';
 
   @override
   String get locationPermissionDenied => 'Accès à la position refusé';
@@ -175,13 +184,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get locationTimeout => 'Aucun signal GPS pour l\'instant';
 
   @override
-  String get locationTimeoutHint => 'Rapprochez-vous d\'une fenêtre, réessayez ou saisissez votre adresse.';
+  String get locationTimeoutHint =>
+      'Rapprochez-vous d\'une fenêtre, réessayez ou saisissez votre adresse.';
 
   @override
   String get locationError => 'Localisation indisponible';
 
   @override
-  String get locationErrorHint => 'Vous pouvez saisir votre adresse à la place.';
+  String get locationErrorHint =>
+      'Vous pouvez saisir votre adresse à la place.';
 
   @override
   String get locationActionEnable => 'Activer';
@@ -242,6 +253,54 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reviewTitle => 'Vérifier l\'alerte';
 
   @override
+  String get ambulanceLoading => 'Recherche des ambulances disponibles…';
+
+  @override
+  String get ambulanceFailed =>
+      'Disponibilités inconnues. Vous pouvez envoyer votre SOS.';
+
+  @override
+  String get ambulanceEmpty =>
+      'Aucune ambulance disponible pour le moment. Vous pouvez envoyer votre SOS.';
+
+  @override
+  String ambulanceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ambulances disponibles',
+      one: '1 ambulance disponible',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ambulanceRefresh => 'Actualiser les disponibilités';
+
+  @override
+  String get ambulanceCrew => 'Équipe';
+
+  @override
+  String get ambulanceDriver => 'Ambulancier';
+
+  @override
+  String get ambulanceEquipment => 'Matériel';
+
+  @override
+  String get ambulanceEquipmentEmpty =>
+      'Aucun équipement opérationnel renseigné';
+
+  @override
+  String get ambulanceMore => 'Voir toutes les ambulances';
+
+  @override
+  String get ambulanceLess => 'Réduire la liste';
+
+  @override
+  String get ambulanceNote =>
+      'L’hôpital choisit l’ambulance après réception du SOS.';
+
+  @override
   String get reviewIntro => 'Contrôlez votre localisation avant d\'envoyer.';
 
   @override
@@ -254,10 +313,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reviewAddressHintRequired => 'Rue, ville, repère visible…';
 
   @override
-  String get reviewAddressRequired => 'Saisissez une adresse : aucune position GPS utilisable.';
+  String get reviewAddressRequired =>
+      'Saisissez une adresse : aucune position GPS utilisable.';
 
   @override
-  String get reviewAddressTooShort => 'Adresse trop courte (5 caractères minimum).';
+  String get reviewAddressTooShort =>
+      'Adresse trop courte (5 caractères minimum).';
 
   @override
   String get reviewUseStale => 'Envoyer quand même cette position ancienne';
@@ -276,7 +337,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get confirmTitle => 'Envoyer l\'alerte ?';
 
   @override
-  String get confirmBody => 'Votre demande sera transmise aux secours avec la localisation ci-dessous.';
+  String get confirmBody =>
+      'Votre demande sera transmise aux secours avec la localisation ci-dessous.';
 
   @override
   String get confirmSend => 'Envoyer';
@@ -293,7 +355,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sendViewActive => 'Voir la demande en cours';
 
   @override
-  String get sentBanner => 'Alerte enregistrée par le serveur. Les secours ont reçu votre demande.';
+  String get sentBanner =>
+      'Alerte enregistrée par le serveur. Les secours ont reçu votre demande.';
 
   @override
   String get historyTitle => 'Historique';
@@ -302,15 +365,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historyEmptyTitle => 'Aucune demande';
 
   @override
-  String get historyEmptyBody => 'Vos demandes SOS apparaîtront ici dès leur envoi.';
+  String get historyEmptyBody =>
+      'Vos demandes SOS apparaîtront ici dès leur envoi.';
 
   @override
   String get historyLoadMoreError => 'Impossible de charger la suite.';
 
   @override
-  String requestNumber(int id) {
-    return 'Demande n° $id';
-  }
+  String get requestTitle => 'Demande SOS';
 
   @override
   String get statusPending => 'En attente';
@@ -364,16 +426,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailDecisionMessage => 'Message des secours';
 
   @override
-  String get detailNoDecisionMessage => 'Aucun message n\'accompagne cette décision.';
+  String get detailNoDecisionMessage =>
+      'Aucun message n\'accompagne cette décision.';
 
   @override
   String get detailLocation => 'Localisation';
 
   @override
   String get detailInfo => 'Informations';
-
-  @override
-  String get detailId => 'Identifiant';
 
   @override
   String get detailDate => 'Date';
@@ -408,7 +468,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailCancelTitle => 'Annuler cette demande ?';
 
   @override
-  String get detailCancelBody => 'Les secours sauront que vous n\'avez plus besoin d\'aide.';
+  String get detailCancelBody =>
+      'Les secours sauront que vous n\'avez plus besoin d\'aide.';
 
   @override
   String get detailCancelConfirm => 'Oui, annuler';
@@ -420,7 +481,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailCancelled => 'Demande annulée.';
 
   @override
-  String get detailRefreshFailed => 'Actualisation impossible : les informations affichées peuvent être anciennes.';
+  String get detailRefreshFailed =>
+      'Actualisation impossible : les informations affichées peuvent être anciennes.';
 
   @override
   String get relativeNow => 'à l\'instant';
@@ -452,7 +514,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hospitalTitle => 'Demandes SOS';
 
   @override
-  String get hospitalSubtitle => 'Actualisation automatique toutes les 15 secondes.';
+  String get hospitalSubtitle =>
+      'Actualisation automatique toutes les 15 secondes.';
 
   @override
   String get hospitalTabToHandle => 'À traiter';
@@ -473,15 +536,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hospitalEmptyClosed => 'Aucune demande clôturée.';
 
   @override
-  String get hospitalEmptyBody => 'Les nouvelles alertes apparaîtront ici automatiquement.';
+  String get hospitalEmptyBody =>
+      'Les nouvelles alertes apparaîtront ici automatiquement.';
 
   @override
   String get hospitalPatient => 'Patient';
-
-  @override
-  String hospitalPatientId(int id) {
-    return 'Dossier patient n° $id';
-  }
 
   @override
   String hospitalStaleWarning(String when) {
@@ -516,19 +575,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hospitalSheetCompleteTitle => 'Terminer l\'intervention';
 
   @override
-  String get hospitalSheetBody => 'Le patient verra ce changement et votre message sur son écran de suivi.';
+  String get hospitalSheetBody =>
+      'Le patient verra ce changement et votre message sur son écran de suivi.';
 
   @override
   String get hospitalMessageLabel => 'Message pour le patient';
 
   @override
-  String get hospitalMessageHintOptional => 'Facultatif : ex. « Ambulance en route, arrivée dans 10 min »';
+  String get hospitalMessageHintOptional =>
+      'Facultatif : ex. « Ambulance en route, arrivée dans 10 min »';
 
   @override
-  String get hospitalMessageHintRequired => 'Obligatoire : raison du refus et conseil au patient';
+  String get hospitalMessageHintRequired =>
+      'Obligatoire : raison du refus et conseil au patient';
 
   @override
-  String get hospitalMessageRequired => 'Un message est obligatoire pour refuser une demande.';
+  String get hospitalMessageRequired =>
+      'Un message est obligatoire pour refuser une demande.';
 
   @override
   String hospitalDecisionSaved(String status) {

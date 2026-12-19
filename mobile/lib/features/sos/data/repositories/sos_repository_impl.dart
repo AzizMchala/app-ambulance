@@ -1,4 +1,5 @@
 import '../../../../shared/models/page_result.dart';
+import '../../domain/entities/available_ambulance.dart';
 import '../../domain/entities/sos_draft.dart';
 import '../../domain/entities/sos_request.dart';
 import '../../domain/repositories/sos_repository.dart';
@@ -12,6 +13,9 @@ class SosRepositoryImpl implements SosRepository {
   const SosRepositoryImpl(this._remote);
 
   final SosRemoteDataSource _remote;
+
+  @override
+  Future<List<AvailableAmbulance>> availableAmbulances() => _remote.availableAmbulances();
 
   @override
   Future<SosRequest> create(SosDraft draft) => _remote.create(draft);

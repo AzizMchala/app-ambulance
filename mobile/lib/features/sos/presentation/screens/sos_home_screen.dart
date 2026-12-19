@@ -165,7 +165,7 @@ class _LatestFilled extends StatelessWidget {
     final tone = statusToneColors(context, request.status.tone);
     return AppCard(
       onTap: () => context.push(SosPaths.detail(request.id)),
-      semanticLabel: '${l.latestTitle} : ${l.requestNumber(request.id)}, ${request.status.label(l)}',
+      semanticLabel: '${l.latestTitle} : ${l.requestTitle}, ${request.status.label(l)}',
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,7 +180,7 @@ class _LatestFilled extends StatelessWidget {
                     children: [
                       Text(request.status.headline(l), style: context.text.titleMedium),
                       Text(
-                        '${l.requestNumber(request.id)} · ${Formatters.relative(l, request.createdAt)}',
+                        '${l.requestTitle} · ${Formatters.relative(l, request.createdAt)}',
                         style: context.text.bodySmall,
                       ),
                     ],

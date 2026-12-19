@@ -1,3 +1,4 @@
+import '../../domain/entities/available_ambulance.dart';
 import '../../domain/entities/sos_draft.dart';
 import '../../domain/entities/sos_location.dart';
 import '../../domain/entities/sos_request.dart';
@@ -19,6 +20,20 @@ abstract final class SosJson {
     final s = v as String?;
     return s == null || s.trim().isEmpty ? null : s;
   }
+
+  static List<AmbulanceDetail> _details(Object? value) => [
+    for (final item in value! as List)
+      (name: item['name'] as String, quantity: item['quantity'] as int),
+  ];
+
+  static AvailableAmbulance ambulance(Map<String, Object?> json) => AvailableAmbulance(
+    label: json['label'] as String,
+    governorate: _text(json['governorate']),
+    bodyStyle: json['bodyStyle'] as String,
+    vehicleType: json['vehicleType'] as String,
+    specialties: _details(json['specialties']),
+    equipment: _details(json['equipment']),
+  );
 
   static SosRequest request(Map<String, Object?> json) => SosRequest(
     id: (json['id']! as num).toInt(),

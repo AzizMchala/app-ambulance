@@ -129,18 +129,19 @@ void main() {
     await pumpApp(
       tester,
       session: _ResponderSession.new,
-      hospital: FakeHospitalRepository([hospitalItem(5, SosStatus.pending), hospitalItem(6, SosStatus.accepted)]),
+      hospital: FakeHospitalRepository([hospitalItem(5, SosStatus.pending), hospitalItem(6, SosStatus.accepted, name: 'Amel')]),
     );
     expect(find.text('Demandes SOS'), findsOneWidget);
     expect(find.text('SOS'), findsNothing);
+    expect(find.textContaining('Demande n°'), findsNothing);
     // File « à traiter » : seulement la demande en attente, avec son compteur.
-    expect(find.textContaining('Demande n° 5'), findsOneWidget);
-    expect(find.textContaining('Demande n° 6'), findsNothing);
+    expect(find.text('Sami Ben Ali'), findsOneWidget);
+    expect(find.text('Amel'), findsNothing);
     expect(find.text('1'), findsOneWidget);
 
     await tester.tap(find.text('En cours'));
     await settle(tester);
-    expect(find.textContaining('Demande n° 6'), findsOneWidget);
+    expect(find.text('Amel'), findsOneWidget);
   });
 
   testWidgets('connexion « patient » : arrive sur l\'écran SOS', (tester) async {
@@ -153,7 +154,7 @@ void main() {
     final repo = FakeHospitalRepository([hospitalItem(5, SosStatus.pending)]);
     await pumpApp(tester, session: _ResponderSession.new, hospital: repo);
 
-    await tester.tap(find.textContaining('Demande n° 5'));
+    await tester.tap(find.text('Sami Ben Ali'));
     await settle(tester);
     expect(find.text('Sami Ben Ali'), findsOneWidget);
     expect(find.text('Accepter'), findsOneWidget);

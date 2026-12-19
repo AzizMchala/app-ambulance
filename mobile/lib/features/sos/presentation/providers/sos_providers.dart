@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_provider.dart';
 import '../../../../core/services/location_service.dart';
 import '../../data/datasources/sos_remote_data_source.dart';
 import '../../data/repositories/sos_repository_impl.dart';
+import '../../domain/entities/available_ambulance.dart';
 import '../../domain/entities/sos_request.dart';
 import '../../domain/repositories/sos_repository.dart';
 import '../../domain/usecases/build_sos_draft.dart';
@@ -29,3 +32,19 @@ final cancelSosProvider = Provider((ref) => CancelSos(ref.watch(sosRepositoryPro
 
 /// Dernière demande du patient, affichée sur l'écran principal.
 final latestSosProvider = FutureProvider.autoDispose<SosRequest?>((ref) => ref.watch(getLatestSosProvider)());
+
+/// La consultation ne prend jamais part à la validation ni à l'envoi du SOS.
+final availableAmbulancesProvider = FutureProvider.autoDispose<List<AvailableAmbulance>>(
+  retry: (_, _) => null,
+  (ref) async {
+    final repo = ref.watch(sosRepositoryProvider);
+    try {
+      return await repo.availableAmbulances();
+    } finally {
+      if (ref.mounted) {
+        final timer = Timer(const Duration(seconds: 15), ref.invalidateSelf);
+        ref.onDispose(timer.cancel);
+      }
+    }
+  },
+);

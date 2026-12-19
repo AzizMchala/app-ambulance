@@ -83,7 +83,7 @@ class _TimelineRow extends StatelessWidget {
                   ),
                   if (entry.description != null) ...[
                     const SizedBox(height: 2),
-                    Text(entry.description!, style: context.text.bodyMedium),
+                    Text(Formatters.sosMessage(entry.description!), style: context.text.bodyMedium),
                   ],
                 ],
               ),

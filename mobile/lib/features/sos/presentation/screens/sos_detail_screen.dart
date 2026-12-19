@@ -34,7 +34,7 @@ class SosDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.requestNumber(id)),
+        title: Text(l.requestTitle),
         actions: [
           if (detail.hasValue)
             IconButton(
@@ -123,7 +123,6 @@ class _DetailBody extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.x5, vertical: AppSpace.x3),
                 child: Column(
                   children: [
-                    InfoRow(label: l.detailId, value: '#${r.id}', selectable: true),
                     InfoRow(label: l.detailDate, value: Formatters.dateLong(r.createdAt)),
                     InfoRow(label: l.detailTime, value: Formatters.time(r.createdAt)),
                     InfoRow(
@@ -227,7 +226,7 @@ class _DecisionCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final c = context.colors;
     final decided = request.status != SosStatus.pending && request.status != SosStatus.unknown;
-    final message = request.decisionMessage;
+    final message = request.decisionMessage == null ? null : Formatters.sosMessage(request.decisionMessage!);
 
     return AppCard(
       child: Row(

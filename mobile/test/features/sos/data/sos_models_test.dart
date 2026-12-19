@@ -8,6 +8,20 @@ import 'package:urgences_medicales/features/sos/domain/entities/sos_status.dart'
 import 'package:urgences_medicales/shared/models/page_result.dart';
 
 void main() {
+  test('décode la disponibilité sans identifiant de flotte', () {
+    final ambulance = SosJson.ambulance({
+      'label': 'Secours Nord',
+      'governorate': null,
+      'bodyStyle': 'VAN',
+      'vehicleType': 'MEDICALIZED',
+      'specialties': [{'name': 'Médecin', 'quantity': 1}],
+      'equipment': [{'name': 'Masque', 'quantity': 3}],
+    });
+    expect(ambulance.governorate, isNull);
+    expect(ambulance.specialties.single.name, 'Médecin');
+    expect(ambulance.equipment.single, (name: 'Masque', quantity: 3));
+  });
+
   final json = <String, Object?>{
     'id': 42,
     'latitude': 36.80651,

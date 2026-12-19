@@ -109,6 +109,19 @@
   },
   "homeCallHint": "SAMU, même sans Internet",
   "reviewTitle": "Vérifier l'alerte",
+  "ambulanceLoading": "Recherche des ambulances disponibles…",
+  "ambulanceFailed": "Disponibilités inconnues. Vous pouvez envoyer votre SOS.",
+  "ambulanceEmpty": "Aucune ambulance disponible pour le moment. Vous pouvez envoyer votre SOS.",
+  "ambulanceCount": "{count, plural, =1{1 ambulance disponible} other{{count} ambulances disponibles}}",
+  "@ambulanceCount": {"placeholders": {"count": {"type": "int"}}},
+  "ambulanceRefresh": "Actualiser les disponibilités",
+  "ambulanceCrew": "Équipe",
+  "ambulanceDriver": "Ambulancier",
+  "ambulanceEquipment": "Matériel",
+  "ambulanceEquipmentEmpty": "Aucun équipement opérationnel renseigné",
+  "ambulanceMore": "Voir toutes les ambulances",
+  "ambulanceLess": "Réduire la liste",
+  "ambulanceNote": "L’hôpital choisit l’ambulance après réception du SOS.",
   "reviewIntro": "Contrôlez votre localisation avant d'envoyer.",
   "reviewAddressLabel": "Adresse ou repère",
   "reviewAddressHintGps": "Facultatif : étage, bâtiment, repère…",
@@ -137,14 +150,7 @@
   "historyEmptyTitle": "Aucune demande",
   "historyEmptyBody": "Vos demandes SOS apparaîtront ici dès leur envoi.",
   "historyLoadMoreError": "Impossible de charger la suite.",
-  "requestNumber": "Demande n° {id}",
-  "@requestNumber": {
-    "placeholders": {
-      "id": {
-        "type": "int"
-      }
-    }
-  },
+  "requestTitle": "Demande SOS",
   "statusPending": "En attente",
   "statusAccepted": "Acceptée",
   "statusInProgress": "En cours",
@@ -165,7 +171,6 @@
   "detailNoDecisionMessage": "Aucun message n'accompagne cette décision.",
   "detailLocation": "Localisation",
   "detailInfo": "Informations",
-  "detailId": "Identifiant",
   "detailDate": "Date",
   "detailTime": "Heure",
   "detailUpdated": "Dernière mise à jour",
@@ -232,14 +237,6 @@
   "hospitalEmptyClosed": "Aucune demande clôturée.",
   "hospitalEmptyBody": "Les nouvelles alertes apparaîtront ici automatiquement.",
   "hospitalPatient": "Patient",
-  "hospitalPatientId": "Dossier patient n° {id}",
-  "@hospitalPatientId": {
-    "placeholders": {
-      "id": {
-        "type": "int"
-      }
-    }
-  },
   "hospitalStaleWarning": "Position ancienne : relevée {when}. Confirmez l'adresse avec le patient si possible.",
   "@hospitalStaleWarning": {
     "placeholders": {

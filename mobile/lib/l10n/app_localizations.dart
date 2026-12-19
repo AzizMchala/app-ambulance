@@ -61,7 +61,8 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -69,7 +70,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -81,12 +83,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fr')];
@@ -535,6 +538,78 @@ abstract class AppLocalizations {
   /// **'Vérifier l\'alerte'**
   String get reviewTitle;
 
+  /// No description provided for @ambulanceLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche des ambulances disponibles…'**
+  String get ambulanceLoading;
+
+  /// No description provided for @ambulanceFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilités inconnues. Vous pouvez envoyer votre SOS.'**
+  String get ambulanceFailed;
+
+  /// No description provided for @ambulanceEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune ambulance disponible pour le moment. Vous pouvez envoyer votre SOS.'**
+  String get ambulanceEmpty;
+
+  /// No description provided for @ambulanceCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 ambulance disponible} other{{count} ambulances disponibles}}'**
+  String ambulanceCount(int count);
+
+  /// No description provided for @ambulanceRefresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser les disponibilités'**
+  String get ambulanceRefresh;
+
+  /// No description provided for @ambulanceCrew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe'**
+  String get ambulanceCrew;
+
+  /// No description provided for @ambulanceDriver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ambulancier'**
+  String get ambulanceDriver;
+
+  /// No description provided for @ambulanceEquipment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matériel'**
+  String get ambulanceEquipment;
+
+  /// No description provided for @ambulanceEquipmentEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun équipement opérationnel renseigné'**
+  String get ambulanceEquipmentEmpty;
+
+  /// No description provided for @ambulanceMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir toutes les ambulances'**
+  String get ambulanceMore;
+
+  /// No description provided for @ambulanceLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire la liste'**
+  String get ambulanceLess;
+
+  /// No description provided for @ambulanceNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’hôpital choisit l’ambulance après réception du SOS.'**
+  String get ambulanceNote;
+
   /// No description provided for @reviewIntro.
   ///
   /// In fr, this message translates to:
@@ -661,11 +736,11 @@ abstract class AppLocalizations {
   /// **'Impossible de charger la suite.'**
   String get historyLoadMoreError;
 
-  /// No description provided for @requestNumber.
+  /// No description provided for @requestTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Demande n° {id}'**
-  String requestNumber(int id);
+  /// **'Demande SOS'**
+  String get requestTitle;
 
   /// No description provided for @statusPending.
   ///
@@ -786,12 +861,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Informations'**
   String get detailInfo;
-
-  /// No description provided for @detailId.
-  ///
-  /// In fr, this message translates to:
-  /// **'Identifiant'**
-  String get detailId;
 
   /// No description provided for @detailDate.
   ///
@@ -979,12 +1048,6 @@ abstract class AppLocalizations {
   /// **'Patient'**
   String get hospitalPatient;
 
-  /// No description provided for @hospitalPatientId.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dossier patient n° {id}'**
-  String hospitalPatientId(int id);
-
   /// No description provided for @hospitalStaleWarning.
   ///
   /// In fr, this message translates to:
@@ -1094,7 +1157,8 @@ abstract class AppLocalizations {
   String get hospitalNoAction;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1103,7 +1167,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

@@ -4,6 +4,12 @@ import '../../l10n/app_localizations.dart';
 
 /// Formats d'affichage communs (français pour cette version, prêts pour d'autres langues).
 abstract final class Formatters {
+  // Les anciennes notifications du serveur contiennent le numéro interne.
+  static String sosMessage(String message) => message.replaceAllMapped(
+    RegExp(r'\b(Mission|SOS)\s*#\d+\b', caseSensitive: false),
+    (match) => match[1]!,
+  );
+
   static String date(DateTime d, [String locale = 'fr']) => DateFormat('d MMM y', locale).format(d);
 
   static String dateLong(DateTime d, [String locale = 'fr']) => DateFormat('EEEE d MMMM y', locale).format(d);

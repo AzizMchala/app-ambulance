@@ -2,6 +2,7 @@ import 'package:urgences_medicales/core/errors/app_failure.dart';
 import 'package:urgences_medicales/core/services/location_service.dart';
 import 'package:urgences_medicales/features/auth/domain/auth_user.dart';
 import 'package:urgences_medicales/features/auth/presentation/session_controller.dart';
+import 'package:urgences_medicales/features/sos/domain/entities/available_ambulance.dart';
 import 'package:urgences_medicales/features/sos/domain/entities/sos_draft.dart';
 import 'package:urgences_medicales/features/sos/domain/entities/sos_location.dart';
 import 'package:urgences_medicales/features/sos/domain/entities/sos_request.dart';
@@ -81,10 +82,18 @@ class FakeSosRepository implements SosRepository {
 
   final List<SosRequest> items;
   final List<SosHistoryEntry> history;
+  List<AvailableAmbulance> ambulances = const [];
+  AppFailure? availabilityFailure;
   AppFailure? failNextCreate;
   AppFailure? failList;
   final createdDrafts = <SosDraft>[];
   final listCalls = <int>[];
+
+  @override
+  Future<List<AvailableAmbulance>> availableAmbulances() async {
+    if (availabilityFailure case final failure?) throw failure;
+    return ambulances;
+  }
 
   @override
   Future<SosRequest> create(SosDraft draft) async {
