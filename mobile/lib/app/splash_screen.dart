@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:urgences_medicales/app/theme/app_icons.dart';
 
 import '../core/constants/emergency_numbers.dart';
 import '../core/errors/app_failure.dart';

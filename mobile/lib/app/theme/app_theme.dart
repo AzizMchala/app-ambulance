@@ -90,11 +90,5 @@ ThemeData buildAppTheme(Brightness brightness) {
       selectionColor: c.action.withValues(alpha: 0.2),
       selectionHandleColor: c.action,
     ),
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      },
-    ),
   );
 }

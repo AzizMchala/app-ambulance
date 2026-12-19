@@ -2,6 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Scanner le QR code du véhicule pour accéder au carnet.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Le microphone permet de dicter les informations du véhicule.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>La reconnaissance vocale transcrit vos réponses en français pour remplir la fiche de l’ambulance.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>La boussole utilise le champ magnétique uniquement pendant la consultation du cap et du diagnostic.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Votre position est jointe à la demande SOS pour que les secours vous trouvent.</string>
 	<key>LSApplicationQueriesSchemes</key>
