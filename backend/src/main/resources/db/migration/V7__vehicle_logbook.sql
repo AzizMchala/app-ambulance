@@ -1,0 +1,20 @@
+CREATE TABLE vehicle_logbook (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    ambulance_id BIGINT NOT NULL,
+    kind VARCHAR(16) NOT NULL,
+    odometer INT NULL,
+    fuel_level INT NULL,
+    litres DECIMAL(8,3) NULL,
+    amount DECIMAL(10,3) NULL,
+    due_date DATE NULL,
+    due_km INT NULL,
+    reference_no VARCHAR(80) NULL,
+    recorded_at DATETIME(6) NOT NULL,
+    recorded_by BIGINT NOT NULL,
+    INDEX ix_vehicle_log (ambulance_id,kind,id),
+    FOREIGN KEY (ambulance_id) REFERENCES ambulances(id),
+    FOREIGN KEY (recorded_by) REFERENCES users(id),
+    CHECK (fuel_level BETWEEN 0 AND 100),
+    CHECK (odometer >= 0 AND due_km > 0),
+    CHECK (litres > 0 AND amount >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
