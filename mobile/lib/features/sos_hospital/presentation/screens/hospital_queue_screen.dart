@@ -1,3 +1,4 @@
+import '../../../ambulance_fleet/fleet_help.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,6 +36,7 @@ class _HospitalQueueScreenState extends ConsumerState<HospitalQueueScreen> {
     final toHandle = ref.watch(hospitalQueueControllerProvider(HospitalQueue.toHandle));
 
     return Scaffold(
+      floatingActionButton: const FleetHelp(),
       body: SafeArea(
         child: Column(
           children: [
@@ -46,6 +48,7 @@ class _HospitalQueueScreenState extends ConsumerState<HospitalQueueScreen> {
                   Row(
                     children: [
                       Expanded(child: Text(l.roleHospital.toUpperCase(), style: context.text.labelSmall)),
+                      TextButton.icon(onPressed: () => context.push('/fleet/list'), icon: const Icon(Icons.airport_shuttle_outlined), label: const Text('Flotte')),
                       const AccountMenuButton(),
                     ],
                   ),

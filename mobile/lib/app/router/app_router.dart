@@ -1,3 +1,5 @@
+import '../../features/ambulance_fleet/vehicle_history.dart';
+import '../../features/ambulance_fleet/fleet_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +22,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   const publicPaths = {'/login', '/register'};
 
+  String? pendingHistory;
   final router = GoRouter(
     initialLocation: '/',
     refreshListenable: session,
@@ -28,12 +31,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final path = state.matchedLocation;
       // Restauration en cours, ou impossible (serveur injoignable) : l'écran d'attente le dit
       // et propose d'appeler le SAMU, sans renvoyer le patient vers la connexion.
+      if(isVehicleHistory(state.uri.path) && s.value==null)pendingHistory=state.uri.path;
       if (!s.hasValue) return path == '/splash' ? null : '/splash';
       final user = s.value;
       if (user == null) return publicPaths.contains(path) ? null : '/login';
 
+      if(pendingHistory!=null){
+        final resume=pendingHistory;
+        pendingHistory=null;
+        if((user.isResponder||user.role=='PARAMEDIC')&&(path=='/login'||path=='/splash'||path=='/'))return resume;
+      }
       // Chaque rôle a son espace : un patient n'ouvre jamais l'espace hôpital, et inversement.
       // (Le serveur applique la même séparation : 403 sur les routes de l'autre rôle.)
+      if (user.role == 'PARAMEDIC') return path.startsWith('/fleet/') ? null : '/fleet/home';
+      if (!user.isResponder && path.startsWith('/fleet/')) return SosPaths.home;
       final home = user.isResponder ? HospitalPaths.home : SosPaths.home;
       if (publicPaths.contains(path) || path == '/splash' || path == '/') return home;
       if (user.isResponder && path.startsWith(SosPaths.home)) return home;
@@ -47,6 +58,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
       ...sosRoutes,
       ...hospitalRoutes,
+      ...fleetRoutes,
     ],
   );
   ref.onDispose(router.dispose);
