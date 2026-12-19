@@ -38,6 +38,7 @@ public class SecurityConfig {
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/actuator/health").permitAll()
                 .requestMatchers("/api/sos/**").hasRole("PATIENT")
                 .requestMatchers("/api/responder/**").hasRole("RESPONDER")
+                .requestMatchers("/api/fleet/**").hasAnyRole("RESPONDER", "PARAMEDIC")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(rs -> rs
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter()))

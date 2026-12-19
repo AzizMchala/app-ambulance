@@ -30,7 +30,10 @@ public class ResponderSosService {
     private final SosRequestRepository requests;
     private final SosHistoryRepository history;
 
-    public ResponderSosService(SosRequestRepository requests, SosHistoryRepository history) {
+    private final org.springframework.jdbc.core.JdbcTemplate db;
+
+    public ResponderSosService(org.springframework.jdbc.core.JdbcTemplate db, SosRequestRepository requests, SosHistoryRepository history) {
+        this.db = db;
         this.requests = requests;
         this.history = history;
     }
@@ -69,6 +72,27 @@ public class ResponderSosService {
 
     @Transactional
     public ResponderSosResponse updateStatus(long responderId, long id, UpdateSosStatusRequest body) {
+        db.queryForList("SELECT id FROM sos_requests WHERE id=? FOR UPDATE",id);
+        if (!db.queryForList("SELECT id FROM ambulance_missions WHERE sos_request_id=? AND active_flag=1 FOR UPDATE", id).isEmpty())
+            throw ApiException.conflict("mission_active","Utilisez la mission active dans la flotte.");
+        return change(responderId,id,body);
+    }
+
+    @Transactional
+    public void fromMission(long actor,long id,UpdateSosStatusRequest body) {
+        // Départ de l'ambulance après un démarrage manuel : ne pas doubler l'événement.
+        if (body.status()==SosStatus.IN_PROGRESS && find(id).getStatus()==SosStatus.IN_PROGRESS) return;
+        if (body.status()==SosStatus.ACCEPTED) {
+            var request=find(id);
+            request.reopenAfterDispatch();
+            history.save(new SosHistory(id,SosStatus.IN_PROGRESS,SosStatus.ACCEPTED,
+                "Mission annulée, nouvelle affectation attendue.",actor));
+        } else {
+            change(actor,id,body);
+        }
+    }
+
+    private ResponderSosResponse change(long responderId,long id,UpdateSosStatusRequest body) {
         var request = find(id);
         String message = body.message() == null || body.message().isBlank() ? null : body.message().trim();
         if (body.status() == SosStatus.REJECTED && message == null) {

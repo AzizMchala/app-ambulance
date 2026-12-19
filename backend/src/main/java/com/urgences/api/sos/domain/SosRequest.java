@@ -101,6 +101,13 @@ public class SosRequest {
         return old;
     }
 
+    public void reopenAfterDispatch() {
+        if (status != SosStatus.IN_PROGRESS) throw new IllegalStateException();
+        status = SosStatus.ACCEPTED;
+        decisionMessage = "Nouvelle affectation attendue.";
+        updatedAt = Instant.now();
+    }
+
     public Long getId() {
         return id;
     }
