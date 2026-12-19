@@ -15,11 +15,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.jayway.jsonpath.JsonPath;
 import com.urgences.api.user.Role;
@@ -83,6 +85,58 @@ class SosIntegrationTest {
     }
 
     // ---- création ----
+
+    @Test
+    @Transactional
+    void patientSeesOnlyReadyAmbulancesWithOperationalEquipmentAndAnonymousCrew(@Autowired JdbcTemplate db)
+            throws Exception {
+        String path = "/api/sos/available-ambulances";
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        mvc.perform(auth(get(path), responderToken())).andExpect(status().isForbidden());
+        String token = registerPatient();
+        mvc.perform(auth(get("/api/fleet"), token)).andExpect(status().isForbidden());
+        var driver = users.save(new User("Chauffeur", "ready@test.tn", "!", Role.PARAMEDIC));
+        db.update("""
+            INSERT INTO paramedic_profiles(hospital_id,user_id,professional_id,approved,created_at,updated_at)
+            VALUES(1,?,'TEST-READY',1,NOW(),NOW())
+            """, driver.getId());
+        db.update("INSERT INTO medical_teams(hospital_id,name) VALUES(1,'Nord')");
+        Long team = db.queryForObject("SELECT id FROM medical_teams WHERE name='Nord'", Long.class);
+        db.update("""
+            INSERT INTO medical_team_members(team_id,name,specialty)
+            VALUES(?,'A','Infirmier'),(?,'B','Infirmier')
+            """, team, team);
+        db.update("""
+            INSERT INTO ambulances(hospital_id,label,plate_number,vehicle_type,governorate,paramedic_user_id,team_id,created_at,updated_at)
+            VALUES(1,'Unité Nord','READY-1','MEDICALIZED','Bizerte',?,?,NOW(),NOW()),
+                  (1,'Sans conducteur','READY-2','BASIC','Tunis',NULL,NULL,NOW(),NOW())
+            """, driver.getId(), team);
+        Long vehicle = db.queryForObject("SELECT id FROM ambulances WHERE plate_number='READY-1'", Long.class);
+        db.update("""
+            INSERT INTO ambulance_equipment(hospital_id,ambulance_id,name,quantity,operational,created_at,updated_at)
+            VALUES(1,?,'Masque',3,1,NOW(),NOW()),(1,?,'Appareil en panne',1,0,NOW(),NOW())
+            """, vehicle, vehicle);
+        mvc.perform(auth(get(path), token)).andExpect(status().isOk())
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].*", hasSize(6)))
+            .andExpect(jsonPath("$[0].label").value("Unité Nord"))
+            .andExpect(jsonPath("$[0].governorate").value("Bizerte"))
+            .andExpect(jsonPath("$[0].vehicleType").value("MEDICALIZED"))
+            .andExpect(jsonPath("$[0].bodyStyle").value("VAN"))
+            .andExpect(jsonPath("$[0].specialties[0].name").value("Infirmier"))
+            .andExpect(jsonPath("$[0].specialties[0].quantity").value(2))
+            .andExpect(jsonPath("$[0].equipment", hasSize(1)))
+            .andExpect(jsonPath("$[0].equipment[0].name").value("Masque"))
+            .andExpect(jsonPath("$[0].equipment[0].quantity").value(3));
+        db.update("UPDATE ambulances SET status='ASSIGNED' WHERE id=?", vehicle);
+        mvc.perform(auth(get(path), token)).andExpect(jsonPath("$", hasSize(0)));
+        db.update("UPDATE ambulances SET status='OUT_OF_SERVICE', maintenance_reason='Panne' WHERE id=?", vehicle);
+        mvc.perform(auth(get(path), token)).andExpect(jsonPath("$", hasSize(0)));
+        db.update("UPDATE ambulances SET status='AVAILABLE', maintenance_reason=NULL WHERE id=?", vehicle);
+        db.update("UPDATE paramedic_profiles SET approved=0 WHERE user_id=?", driver.getId());
+        mvc.perform(auth(get(path), token)).andExpect(jsonPath("$", hasSize(0)));
+    }
 
     @Test
     void createsGpsRequestAndRecordsHistory() throws Exception {

@@ -3,6 +3,7 @@ package com.urgences.api.sos.web;
 import java.net.URI;
 import java.util.List;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.urgences.api.common.CurrentUser;
 import com.urgences.api.common.PageResponse;
+import com.urgences.api.fleet.PatientFleet;
 import com.urgences.api.sos.SosService;
 import com.urgences.api.sos.dto.SosDtos.CreateSosRequest;
 import com.urgences.api.sos.dto.SosDtos.SosHistoryResponse;
@@ -35,9 +37,17 @@ import jakarta.validation.Valid;
 public class SosController {
 
     private final SosService sos;
+    private final PatientFleet fleet;
 
-    public SosController(SosService sos) {
+    public SosController(SosService sos, PatientFleet fleet) {
         this.sos = sos;
+        this.fleet = fleet;
+    }
+
+    @GetMapping("/available-ambulances")
+    @Operation(summary = "Ambulances disponibles, spécialités et équipements opérationnels avant envoi")
+    public ResponseEntity<List<PatientFleet.Ambulance>> availableAmbulances() {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(fleet.available());
     }
 
     @PostMapping
