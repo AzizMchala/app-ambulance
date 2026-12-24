@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const FREQUENCIES = ['DAILY', 'WEEKLY'];
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const takenEntrySchema = new mongoose.Schema(
   {
@@ -50,6 +51,17 @@ const medicationReminderSchema = new mongoose.Schema(
       type: [Number],
       default: []
     },
+    // Jours locaux AAAA-MM-JJ, dernier jour inclus. Les deux à null = traitement continu.
+    startDate: {
+      type: String,
+      default: null,
+      match: DATE_RE
+    },
+    endDate: {
+      type: String,
+      default: null,
+      match: DATE_RE
+    },
     instructions: {
       type: String,
       default: null,
@@ -85,3 +97,4 @@ const medicationReminderSchema = new mongoose.Schema(
 module.exports = mongoose.model('MedicationReminder', medicationReminderSchema);
 module.exports.FREQUENCIES = FREQUENCIES;
 module.exports.TIME_RE = TIME_RE;
+module.exports.DATE_RE = DATE_RE;

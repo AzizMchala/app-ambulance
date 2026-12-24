@@ -40,6 +40,10 @@ cd mobile; flutter analyze; flutter test
 
 - Un rappel = une heure. Matin et soir = deux rappels.
 - Fréquence : tous les jours, ou certains jours de la semaine (`daysOfWeek`, 1 = lundi).
+- Durée du traitement : continu, ou limité (`startDate` et `endDate`, dernier jour inclus, 365 jours maximum). Un
+  traitement limité ne sonne plus après son dernier jour et passe à « Terminé ». L'historique reste visible.
+- Les 28 derniers jours d'un traitement limité sont programmés date par date. Avant, une répétition est utilisée :
+  il faut ouvrir l'application au moins une fois pendant ces 28 jours, ce que fait chaque confirmation de prise.
 - Une prise n'est enregistrée que par le bouton « Confirmer la prise ». Le geste ne fait que reporter de 10 min.
 - Le geste fonctionne application ouverte, quand une prise est attendue.
 - Une prise confirmée moins de 4 h avant l'heure compte pour cette heure : la notification du jour ne sonne pas.

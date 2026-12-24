@@ -2,8 +2,10 @@ const mongoose = require('mongoose');
 const MedicationReminder = require('../models/MedicationReminder');
 const { ApiError } = require('../middlewares/errorHandler');
 
-const { FREQUENCIES, TIME_RE } = MedicationReminder;
+const { FREQUENCIES, TIME_RE, DATE_RE } = MedicationReminder;
 const SNOOZE_MINUTES = 10;
+const MAX_TREATMENT_DAYS = 365;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function cleanText(value) {
   return typeof value === 'string' ? value.trim() : '';
@@ -21,6 +23,8 @@ function formatReminder(reminder) {
     scheduleTime: reminder.scheduleTime,
     frequency: reminder.frequency,
     daysOfWeek: [...reminder.daysOfWeek],
+    startDate: reminder.startDate ?? null,
+    endDate: reminder.endDate ?? null,
     instructions: reminder.instructions ?? null,
     isActive: reminder.isActive,
     snoozeGestureEnabled: reminder.snoozeGestureEnabled,
@@ -41,6 +45,39 @@ function readBoolean(body, key, fields) {
     fields[key] = 'Valeur vrai ou faux attendue.';
   }
   return body[key];
+}
+
+/** Minuit UTC du jour demandé, ou null si la date n'existe pas (ex. 2026-02-30). */
+function parseDay(value) {
+  if (typeof value !== 'string' || !DATE_RE.test(value)) return null;
+  const day = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value) ? day : null;
+}
+
+/** Durée du traitement : aucune date (continu) ou les deux, dernier jour inclus. */
+function validateTreatment(body, frequency, daysOfWeek, fields) {
+  const startDate = body.startDate ?? null;
+  const endDate = body.endDate ?? null;
+  if (startDate === null && endDate === null) return { startDate, endDate };
+
+  const start = parseDay(startDate);
+  const end = parseDay(endDate);
+  if (!start) fields.startDate = 'La date de début est invalide.';
+  if (!end) fields.endDate = 'La date de fin est invalide.';
+  if (!start || !end) return { startDate: null, endDate: null };
+
+  const days = Math.round((end - start) / DAY_MS) + 1;
+  if (days < 1) {
+    fields.endDate = 'La date de fin doit être après la date de début.';
+  } else if (days > MAX_TREATMENT_DAYS) {
+    fields.endDate = `Un traitement ne peut pas dépasser ${MAX_TREATMENT_DAYS} jours.`;
+  } else if (frequency === 'WEEKLY' && days < 7 && daysOfWeek.length > 0) {
+    const covered = Array.from({ length: days }, (_, i) => new Date(start.getTime() + i * DAY_MS).getUTCDay() || 7);
+    if (!covered.some((day) => daysOfWeek.includes(day))) {
+      fields.daysOfWeek = 'Aucun des jours choisis ne tombe pendant le traitement.';
+    }
+  }
+  return { startDate, endDate };
 }
 
 function validateReminderBody(body) {
@@ -75,6 +112,8 @@ function validateReminderBody(body) {
     }
   }
 
+  const { startDate, endDate } = validateTreatment(body, frequency, daysOfWeek, fields);
+
   const instructions = cleanText(body.instructions);
   if (instructions.length > 300) {
     fields.instructions = 'Les consignes ne peuvent pas dépasser 300 caractères.';
@@ -93,6 +132,8 @@ function validateReminderBody(body) {
     scheduleTime,
     frequency,
     daysOfWeek,
+    startDate,
+    endDate,
     instructions: instructions || null,
     isActive,
     snoozeGestureEnabled
@@ -125,6 +166,10 @@ exports.listReminders = async (req, res, next) => {
 exports.createReminder = async (req, res, next) => {
   try {
     const data = validateReminderBody(req.body || {});
+    // Un jour de marge : le serveur ne connaît pas le fuseau horaire du téléphone.
+    if (data.endDate && parseDay(data.endDate).getTime() < Date.now() - 2 * DAY_MS) {
+      throw ApiError.validation({ endDate: 'Ce traitement est déjà terminé.' });
+    }
     const created = await MedicationReminder.create({ ...data, userId: req.user._id });
     return res.status(201).json(formatReminder(created));
   } catch (error) {
@@ -141,7 +186,9 @@ exports.updateReminder = async (req, res, next) => {
     const scheduleChanged =
       data.scheduleTime !== reminder.scheduleTime ||
       data.frequency !== reminder.frequency ||
-      data.daysOfWeek.join() !== reminder.daysOfWeek.join();
+      data.daysOfWeek.join() !== reminder.daysOfWeek.join() ||
+      data.startDate !== (reminder.startDate ?? null) ||
+      data.endDate !== (reminder.endDate ?? null);
     if (scheduleChanged || !data.isActive) {
       reminder.snoozedUntil = null;
     }

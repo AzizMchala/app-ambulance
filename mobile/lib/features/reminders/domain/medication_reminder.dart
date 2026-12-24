@@ -12,7 +12,20 @@ enum ReminderFrequency {
 }
 
 /// Situation de la prise au moment présent.
-enum DoseStatus { due, snoozed, upcoming, taken, paused }
+enum DoseStatus { due, snoozed, upcoming, taken, paused, finished }
+
+DateTime dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// Ajoute des jours de calendrier, sans décalage au changement d'heure.
+DateTime addDays(DateTime day, int days) => DateTime(day.year, day.month, day.day + days);
+
+/// Nombre de jours de calendrier de [from] à [to].
+int daysBetween(DateTime from, DateTime to) =>
+    DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+String? _wireDay(DateTime? d) => d == null
+    ? null
+    : '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 @immutable
 class TakenEntry {
@@ -36,6 +49,8 @@ class MedicationReminderInput {
     required this.scheduleTime,
     this.frequency = ReminderFrequency.daily,
     this.daysOfWeek = const [],
+    this.startDate,
+    this.endDate,
     this.instructions,
     this.isActive = true,
     this.snoozeGestureEnabled = true,
@@ -50,6 +65,10 @@ class MedicationReminderInput {
 
   /// 1 = lundi ... 7 = dimanche, comme [DateTime.weekday].
   final List<int> daysOfWeek;
+
+  /// Premier et dernier jour inclus. Les deux à `null` = traitement continu.
+  final DateTime? startDate;
+  final DateTime? endDate;
   final String? instructions;
   final bool isActive;
   final bool snoozeGestureEnabled;
@@ -60,6 +79,8 @@ class MedicationReminderInput {
     'scheduleTime': scheduleTime,
     'frequency': frequency.wire,
     'daysOfWeek': frequency == ReminderFrequency.weekly ? daysOfWeek : const <int>[],
+    'startDate': _wireDay(startDate),
+    'endDate': _wireDay(endDate),
     'instructions': instructions?.trim(),
     'isActive': isActive,
     'snoozeGestureEnabled': snoozeGestureEnabled,
@@ -76,6 +97,8 @@ class MedicationReminder {
     required this.createdAt,
     this.frequency = ReminderFrequency.daily,
     this.daysOfWeek = const [],
+    this.startDate,
+    this.endDate,
     this.instructions,
     this.isActive = true,
     this.snoozeGestureEnabled = true,
@@ -96,6 +119,10 @@ class MedicationReminder {
   final String scheduleTime;
   final ReminderFrequency frequency;
   final List<int> daysOfWeek;
+
+  /// Premier et dernier jour inclus. Les deux à `null` = traitement continu.
+  final DateTime? startDate;
+  final DateTime? endDate;
   final String? instructions;
   final bool isActive;
   final bool snoozeGestureEnabled;
@@ -110,22 +137,49 @@ class MedicationReminder {
   List<int> get activeWeekdays =>
       frequency == ReminderFrequency.daily ? const [1, 2, 3, 4, 5, 6, 7] : daysOfWeek;
 
+  bool get isLimited => startDate != null && endDate != null;
+
+  /// Nombre total de jours du traitement limité, premier et dernier inclus.
+  int get totalDays => daysBetween(startDate!, endDate!) + 1;
+
+  /// Jour en cours du traitement : 1 le premier jour, 0 ou moins avant le début.
+  int treatmentDay(DateTime now) => daysBetween(startDate!, now) + 1;
+
+  bool _covers(DateTime day) =>
+      !isLimited || (daysBetween(startDate!, day) >= 0 && daysBetween(day, endDate!) >= 0);
+
+  /// Heures de prise à partir de [now], pendant [days] jours de calendrier au plus.
+  Iterable<DateTime> dosesFrom(DateTime now, {int days = 366}) sync* {
+    final base = isLimited && startDate!.isAfter(now) ? startDate! : now;
+    for (var offset = 0; offset < days; offset++) {
+      final dose = _onDay(base, offset);
+      if (!_covers(dose)) return;
+      if (dose.isAfter(now) && activeWeekdays.contains(dose.weekday)) yield dose;
+    }
+  }
+
+  /// Dernier jour si le traitement est prolongé de [days] jours.
+  ///
+  /// Un traitement déjà terminé reprend à la prochaine heure de prise : les jours sans prise ne comptent pas.
+  DateTime extendedEnd(DateTime now, int days) {
+    final resume = addDays(now, _onDay(now, 0).isAfter(now) ? 0 : 1);
+    final first = addDays(endDate!, 1);
+    return addDays(first.isBefore(resume) && nextOccurrence(now) == null ? resume : first, days - 1);
+  }
+
   DateTime _onDay(DateTime day, int offset) => DateTime(day.year, day.month, day.day + offset, hour, minute);
 
   /// Prochaine prise strictement après [now].
   DateTime? nextOccurrence(DateTime now) {
-    for (var offset = 0; offset <= 7; offset++) {
-      final candidate = _onDay(now, offset);
-      if (candidate.isAfter(now) && activeWeekdays.contains(candidate.weekday)) return candidate;
-    }
-    return null;
+    final doses = dosesFrom(now, days: 8).iterator;
+    return doses.moveNext() ? doses.current : null;
   }
 
   /// Dernière prise prévue, à [now] ou avant.
   DateTime? previousOccurrence(DateTime now) {
     for (var offset = 0; offset >= -7; offset--) {
       final candidate = _onDay(now, offset);
-      if (!candidate.isAfter(now) && activeWeekdays.contains(candidate.weekday)) return candidate;
+      if (_covers(candidate) && !candidate.isAfter(now) && activeWeekdays.contains(candidate.weekday)) return candidate;
     }
     return null;
   }
@@ -142,30 +196,37 @@ class MedicationReminder {
   }
 
   DoseStatus statusAt(DateTime now) {
-    if (!isActive) return DoseStatus.paused;
+    final noMoreDoses = isLimited && nextOccurrence(now) == null;
+    final afterLastDay = noMoreDoses && daysBetween(endDate!, now) > 0;
+    if (!isActive) return afterLastDay ? DoseStatus.finished : DoseStatus.paused;
     if (doseTakenEarly(now) != null) return DoseStatus.taken;
 
     final previous = previousOccurrence(now);
     if (previous == null || previous.isBefore(createdAt) || now.difference(previous) >= dueWindow) {
-      return DoseStatus.upcoming;
+      return noMoreDoses ? DoseStatus.finished : DoseStatus.upcoming;
     }
-    if (_isTakenFor(previous)) return DoseStatus.taken;
+    if (_isTakenFor(previous)) return afterLastDay ? DoseStatus.finished : DoseStatus.taken;
     if (snoozedUntil?.isAfter(now) ?? false) return DoseStatus.snoozed;
     return DoseStatus.due;
   }
 
-  MedicationReminderInput toInput({bool? isActive}) => MedicationReminderInput(
+  MedicationReminderInput toInput({bool? isActive, DateTime? endDate}) => MedicationReminderInput(
     medicationName: medicationName,
     dosage: dosage,
     scheduleTime: scheduleTime,
     frequency: frequency,
     daysOfWeek: daysOfWeek,
+    startDate: startDate,
+    endDate: endDate ?? this.endDate,
     instructions: instructions,
     isActive: isActive ?? this.isActive,
     snoozeGestureEnabled: snoozeGestureEnabled,
   );
 
   static DateTime? _date(Object? value) => value == null ? null : DateTime.parse(value as String).toLocal();
+
+  /// `AAAA-MM-JJ` désigne un jour local, sans conversion de fuseau.
+  static DateTime? _day(Object? value) => value == null ? null : DateTime.parse(value as String);
 
   factory MedicationReminder.fromJson(Map<String, Object?> json) => MedicationReminder(
     id: json['id']! as String,
@@ -174,6 +235,8 @@ class MedicationReminder {
     scheduleTime: json['scheduleTime']! as String,
     frequency: ReminderFrequency.fromWire(json['frequency']! as String),
     daysOfWeek: (json['daysOfWeek']! as List).cast<int>(),
+    startDate: _day(json['startDate']),
+    endDate: _day(json['endDate']),
     instructions: json['instructions'] as String?,
     isActive: json['isActive']! as bool,
     snoozeGestureEnabled: json['snoozeGestureEnabled']! as bool,

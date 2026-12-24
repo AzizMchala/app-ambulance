@@ -240,4 +240,54 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('1 prise à confirmer'), findsOneWidget);
   });
+
+  testWidgets('crée un traitement de 5 jours avec le bon dernier jour', (tester) async {
+    final repo = FakeRemindersRepository();
+    await pump(tester, repo);
+    await tester.tap(find.text('Ajouter un rappel'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Nom du médicament'), 'Amoxicilline');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Dosage (ex. 500 mg)'), '1 g');
+    await tester.tap(find.text('Durée limitée'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Nombre de jours'), '0');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Entre 1 et 365 jours.'), findsOneWidget);
+    expect(repo.calls, isNot(contains('create')));
+
+    await tester.tap(find.text('5 j'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('prises à venir : 5'), findsOneWidget);
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+
+    final created = repo.items.single;
+    expect(created.totalDays, 5);
+    expect(created.dosesFrom(DateTime.now()), hasLength(5));
+  });
+
+  testWidgets('affiche l\'avancement, puis prolonge un traitement terminé', (tester) async {
+    final now = DateTime.now();
+    final repo = FakeRemindersRepository([
+      reminder(id: 'running', name: 'Augmentin', start: addDays(now, -2), end: addDays(now, 4)),
+      reminder(id: 'over', name: 'Amoxicilline', start: addDays(now, -9), end: addDays(now, -3)),
+    ]);
+    await pump(tester, repo);
+    expect(find.textContaining('Jour 3 sur 7'), findsOneWidget);
+    expect(find.text('Terminé'), findsOneWidget);
+    expect(find.byType(Switch), findsOneWidget);
+
+    await tester.tap(find.text('Prolonger'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('votre médecin'), findsOneWidget);
+    await tester.tap(find.text('Prolonger').last);
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, contains('update'));
+    expect(repo.calls, isNot(contains('confirm')));
+    expect(repo.items.firstWhere((r) => r.id == 'over').dosesFrom(now), hasLength(3));
+    expect(find.text('Terminé'), findsNothing);
+  });
 }

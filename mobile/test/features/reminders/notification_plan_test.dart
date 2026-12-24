@@ -56,4 +56,42 @@ void main() {
     expect(a, inInclusiveRange(0, 0x7fffffff));
     expect(a, notificationId('65f1a2b3c4d5e6f708091001', 11));
   });
+
+  group('traitement limité', () {
+    test('une notification par jour, aucune après le dernier jour ni répétition', () {
+      final plan = planNotifications(reminder(start: at(0, 0, 25), end: at(0, 0, 31)), at(9));
+      expect(plan.map((p) => p.at), [for (var day = 25; day <= 31; day++) at(8, 0, day)]);
+      expect(plan.any((p) => p.repeatsWeekly), isFalse);
+      expect(plan.map((p) => p.id).toSet(), hasLength(7));
+      expect(planNotifications(reminder(start: at(0, 0, 10), end: at(0, 0, 24)), at(9)), isEmpty);
+    });
+
+    test('ne sonne pas pour une prise déjà confirmée en avance', () {
+      final r = reminder(start: at(0, 0, 24), end: at(0, 0, 26), lastTakenAt: at(7, 40));
+      expect(planNotifications(r, at(7, 41)).map((p) => p.at), [at(8, 0, 25), at(8, 0, 26)]);
+    });
+
+    test('garde le même identifiant pour une date d\'un jour à l\'autre', () {
+      final r = reminder(start: at(0, 0, 24), end: at(0, 0, 31));
+      final today = {for (final p in planNotifications(r, at(7))) p.at: p.id};
+      for (final p in planNotifications(r, at(7, 0, 25))) {
+        expect(today[p.at], p.id);
+      }
+    });
+
+    test('long traitement : répétition au début, dates exactes avant la fin et avant le début', () {
+      final long = reminder(start: at(0, 0, 24), end: DateTime(2027, 3, 31));
+      expect(planNotifications(long, at(7)).every((p) => p.repeatsWeekly), isTrue);
+      final nearEnd = planNotifications(long, DateTime(2027, 3, 4, 7));
+      expect(nearEnd, hasLength(28));
+      expect(nearEnd.any((p) => p.repeatsWeekly), isFalse);
+      expect(nearEnd.map((p) => p.id).toSet(), hasLength(28));
+      expect(nearEnd.last.at, DateTime(2027, 3, 31, 8));
+
+      // Android ferait sonner une répétition avant la date de début.
+      final future = planNotifications(reminder(start: DateTime(2027, 1, 20), end: DateTime(2027, 6, 1)), at(7));
+      expect(future.first.at, DateTime(2027, 1, 20, 8));
+      expect(future.any((p) => p.repeatsWeekly), isFalse);
+    });
+  });
 }

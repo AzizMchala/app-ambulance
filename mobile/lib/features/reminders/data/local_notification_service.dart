@@ -19,11 +19,16 @@ class PlannedNotification {
   final bool repeatsWeekly;
 }
 
-// Emplacements d'identifiants par rappel : 0-6 jours de la semaine, 7 report, 8-11 semaines suivantes.
-const _idsPerReminder = 16;
+// Emplacements d'identifiants par rappel : 0-6 jours de la semaine, 7 report, 8-11 semaines suivantes,
+// 12-39 dates d'un traitement limité.
+const _idsPerReminder = 64;
 const _snoozeSlot = 7;
 const _followingWeeksSlot = 8;
 const _followingWeeks = 4;
+const _datedSlot = 12;
+
+/// Jours programmés date par date. Android limite une application à 500 alarmes.
+const _datedDays = 28;
 
 /// Identifiant Android stable (31 bits) calculé depuis l'identifiant MongoDB.
 int notificationId(String reminderId, int slot) {
@@ -31,8 +36,16 @@ int notificationId(String reminderId, int slot) {
   for (final unit in reminderId.codeUnits) {
     hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
   }
-  return (hash & 0x07ffffff) * _idsPerReminder + slot;
+  return (hash & 0x01ffffff) * _idsPerReminder + slot;
 }
+
+/// Une répétition Android ne sait ni attendre une date de début, ni s'arrêter seule.
+///
+/// Un traitement limité est donc programmé date par date. S'il reste plus de [_datedDays] jours, la répétition
+/// sert en attendant : chaque ouverture de l'application refait ce calcul, bien avant la date de fin.
+bool _needsDatedPlan(MedicationReminder reminder, DateTime now) =>
+    reminder.isLimited &&
+    (daysBetween(now, reminder.startDate!) > 0 || daysBetween(now, reminder.endDate!) < _datedDays);
 
 /// Notifications nécessaires pour un rappel à l'instant [now].
 ///
@@ -43,7 +56,16 @@ List<PlannedNotification> planNotifications(MedicationReminder reminder, DateTim
   final alreadyTaken = reminder.doseTakenEarly(now);
   final plan = <PlannedNotification>[];
 
-  for (var offset = 0; offset <= 7; offset++) {
+  final dated = _needsDatedPlan(reminder, now);
+  if (dated) {
+    for (final at in reminder.dosesFrom(now, days: _datedDays)) {
+      if (at == alreadyTaken) continue;
+      final slot = _datedSlot + daysBetween(DateTime(1970), at) % _datedDays;
+      plan.add(PlannedNotification(id: notificationId(reminder.id, slot), at: at, repeatsWeekly: false));
+    }
+  }
+
+  for (var offset = 0; !dated && offset <= 7; offset++) {
     final at = DateTime(now.year, now.month, now.day + offset, reminder.hour, reminder.minute);
     if (!at.isAfter(now) || !reminder.activeWeekdays.contains(at.weekday)) continue;
     // Le 8e jour ne sert que si l'heure d'aujourd'hui est déjà passée.
@@ -184,7 +206,7 @@ class DeviceLocalNotificationService implements LocalNotificationService {
   Future<void> cancelFor(String reminderId) async {
     if (!_supported) return;
     await _init();
-    for (var slot = 0; slot < _followingWeeksSlot + _followingWeeks; slot++) {
+    for (var slot = 0; slot < _datedSlot + _datedDays; slot++) {
       await _plugin.cancel(id: notificationId(reminderId, slot));
     }
   }

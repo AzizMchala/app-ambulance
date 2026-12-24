@@ -86,4 +86,70 @@ void main() {
     expect(thursday.nextOccurrence(at(9)), at(8, 0, 31));
     expect(reminder(isActive: false).statusAt(at(9)), DoseStatus.paused);
   });
+
+  group('durée du traitement', () {
+    // 7 jours, du 25 au 31 décembre.
+    MedicationReminder week({DateTime? taken, bool active = true}) =>
+        reminder(start: at(0, 0, 25), end: at(0, 0, 31), lastTakenAt: taken, isActive: active);
+    DateTime jan(int day, int hour, [int minute = 0]) => DateTime(2027, 1, day, hour, minute);
+
+    test('envoie et relit des jours locaux, sans décalage de fuseau', () {
+      final json = week().toInput().toJson();
+      expect((json['startDate'], json['endDate']), ('2026-12-25', '2026-12-31'));
+      final continuous = reminder().toInput().toJson();
+      expect((continuous['startDate'], continuous['endDate']), (null, null));
+
+      final read = MedicationReminder.fromJson({
+        ...json,
+        'id': 'abc',
+        'snoozedUntil': null,
+        'lastTakenAt': null,
+        'takenHistory': <Object?>[],
+        'createdAt': '2026-12-01T07:00:00.000Z',
+      });
+      expect((read.startDate, read.endDate, read.totalDays), (at(0, 0, 25), at(0, 0, 31), 7));
+    });
+
+    test('ne prévoit que les prises entre le premier et le dernier jour inclus', () {
+      expect(week().nextOccurrence(at(7)), at(8, 0, 25));
+      expect(week().statusAt(at(9)), DoseStatus.upcoming);
+      expect(week().dosesFrom(at(7)), hasLength(7));
+      expect(week().dosesFrom(at(7)).last, at(8, 0, 31));
+      expect(week().nextOccurrence(at(8, 0, 31)), isNull);
+    });
+
+    test('compte les jours et suit la dernière prise jusqu\'à la fin', () {
+      expect(week().treatmentDay(at(23)), 0);
+      expect(week().treatmentDay(at(0, 5, 25)), 1);
+      expect(week().treatmentDay(at(9, 0, 27)), 3);
+      expect(week().statusAt(at(9, 0, 31)), DoseStatus.due);
+      expect(week(taken: at(8, 5, 31)).statusAt(at(9, 0, 31)), DoseStatus.taken);
+      expect(week(taken: at(8, 5, 31)).statusAt(jan(1, 0, 1)), DoseStatus.finished);
+      // Dernière prise non confirmée : terminée après la fenêtre de 12 h.
+      expect(week().statusAt(at(20, 0, 31)), DoseStatus.finished);
+      expect(week().statusAt(jan(20, 9)), DoseStatus.finished);
+    });
+
+    test('la dernière prise du soir reste à prendre après minuit', () {
+      final r = reminder(time: '22:00', start: at(0, 0, 25), end: at(0, 0, 31));
+      expect(r.statusAt(jan(1, 0, 30)), DoseStatus.due);
+      expect(r.statusAt(jan(1, 10)), DoseStatus.finished);
+    });
+
+    test('la pause compte pendant le traitement, pas après', () {
+      expect(week(active: false).statusAt(at(9, 0, 27)), DoseStatus.paused);
+      expect(week(active: false).statusAt(jan(1, 9)), DoseStatus.finished);
+    });
+
+    test('prolonger ajoute à la fin, ou reprend maintenant si le traitement est terminé', () {
+      expect(week().extendedEnd(at(9, 0, 27), 3), jan(3, 0));
+      // Terminé depuis plusieurs jours : 3 prises réelles, à partir de la prochaine heure.
+      expect(week().extendedEnd(jan(10, 7), 3), jan(12, 0));
+      expect(week().extendedEnd(jan(10, 9), 3), jan(13, 0));
+      for (final now in [jan(10, 7), jan(10, 9)]) {
+        final extended = reminder(start: at(0, 0, 25), end: week().extendedEnd(now, 3));
+        expect(extended.dosesFrom(now), hasLength(3));
+      }
+    });
+  });
 }

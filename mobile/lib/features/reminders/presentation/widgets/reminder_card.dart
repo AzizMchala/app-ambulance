@@ -6,7 +6,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/medication_reminder.dart';
 import 'reminder_format.dart';
 
-enum ReminderMenuAction { edit, history, delete }
+enum ReminderMenuAction { edit, extend, history, delete }
 
 class ReminderCard extends StatelessWidget {
   const ReminderCard({
@@ -16,6 +16,7 @@ class ReminderCard extends StatelessWidget {
     required this.busy,
     required this.onConfirm,
     required this.onSnooze,
+    required this.onExtend,
     required this.onActiveChanged,
     required this.onMenu,
   });
@@ -25,6 +26,7 @@ class ReminderCard extends StatelessWidget {
   final bool busy;
   final VoidCallback onConfirm;
   final VoidCallback onSnooze;
+  final VoidCallback onExtend;
   final ValueChanged<bool> onActiveChanged;
   final ValueChanged<ReminderMenuAction> onMenu;
 
@@ -41,6 +43,7 @@ class ReminderCard extends StatelessWidget {
       DoseStatus.snoozed => ('Reporté à ${Formatters.time(r.snoozedUntil!)}', StatusTone.warning),
       DoseStatus.taken => ('Pris', StatusTone.success),
       DoseStatus.paused => ('En pause', StatusTone.neutral),
+      DoseStatus.finished => ('Terminé', StatusTone.neutral),
       DoseStatus.upcoming => (next == null ? 'À venir' : 'Prévu ${dayAndTime(next, now)}', StatusTone.neutral),
     };
     final needsAction = status == DoseStatus.due || status == DoseStatus.snoozed;
@@ -70,7 +73,8 @@ class ReminderCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Switch.adaptive(value: r.isActive, onChanged: busy ? null : onActiveChanged),
+              if (status != DoseStatus.finished)
+                Switch.adaptive(value: r.isActive, onChanged: busy ? null : onActiveChanged),
               PopupMenuButton<ReminderMenuAction>(
                 tooltip: 'Options de ${r.medicationName}',
                 enabled: !busy,
@@ -78,6 +82,8 @@ class ReminderCard extends StatelessWidget {
                 onSelected: onMenu,
                 itemBuilder: (_) => [
                   PopupMenuItem(value: ReminderMenuAction.edit, child: Text(l.commonEdit)),
+                  if (r.isLimited)
+                    const PopupMenuItem(value: ReminderMenuAction.extend, child: Text('Prolonger le traitement')),
                   const PopupMenuItem(value: ReminderMenuAction.history, child: Text('Historique des prises')),
                   PopupMenuItem(value: ReminderMenuAction.delete, child: Text(l.commonDelete)),
                 ],
@@ -89,9 +95,32 @@ class ReminderCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: StatusPill(label: label, tone: tone),
           ),
+          if (r.isLimited) ...[
+            const SizedBox(height: AppSpace.x3),
+            Text(treatmentLabel(r, now), style: context.text.labelMedium!.copyWith(color: c.inkSoft)),
+            const SizedBox(height: AppSpace.x2),
+            LinearProgressIndicator(
+              value: status == DoseStatus.finished ? 1 : (r.treatmentDay(now) / r.totalDays).clamp(0, 1),
+              minHeight: 6,
+              color: c.action,
+              backgroundColor: c.line,
+              borderRadius: BorderRadius.circular(3),
+              semanticsLabel: 'Avancement du traitement',
+            ),
+          ],
           if (r.lastTakenAt != null) ...[
             const SizedBox(height: AppSpace.x2),
             Text('Dernière prise ${dayAndTime(r.lastTakenAt!, now)}', style: context.text.bodySmall),
+          ],
+          if (status == DoseStatus.finished) ...[
+            const SizedBox(height: AppSpace.x4),
+            AppButton(
+              label: 'Prolonger',
+              icon: Icons.update_rounded,
+              compact: true,
+              variant: AppButtonVariant.secondary,
+              onPressed: busy ? null : onExtend,
+            ),
           ],
           if (canConfirm) ...[
             const SizedBox(height: AppSpace.x4),

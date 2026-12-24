@@ -5,10 +5,12 @@ import '../../../../core/brand/najd_haptics.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/theme/widgets.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/accelerometer_snooze_service.dart';
 import '../../domain/medication_reminder.dart';
 import '../controllers/reminders_controller.dart';
+import 'extend_treatment_sheet.dart';
 import 'reminder_card.dart';
 import 'reminder_form_sheet.dart';
 import 'reminder_format.dart';
@@ -100,10 +102,22 @@ class _MedicationRemindersTabState extends ConsumerState<MedicationRemindersTab>
   Future<void> _snooze(MedicationReminder r) =>
       _run(r.id, () => _controller.snooze(r.id), done: '${r.medicationName} reporté de 10 minutes.');
 
+  Future<void> _extend(MedicationReminder r) async {
+    final newEnd = await ExtendTreatmentSheet.show(context, r);
+    if (newEnd == null) return;
+    await _run(
+      r.id,
+      () => _controller.edit(r.id, r.toInput(isActive: true, endDate: newEnd)),
+      done: 'Traitement prolongé jusqu\'au ${Formatters.date(newEnd)}.',
+    );
+  }
+
   Future<void> _onMenu(MedicationReminder r, ReminderMenuAction action) async {
     switch (action) {
       case ReminderMenuAction.edit:
         await ReminderFormSheet.show(context, existing: r);
+      case ReminderMenuAction.extend:
+        await _extend(r);
       case ReminderMenuAction.history:
         await ReminderHistorySheet.show(context, r);
       case ReminderMenuAction.delete:
@@ -179,6 +193,7 @@ class _MedicationRemindersTabState extends ConsumerState<MedicationRemindersTab>
                         busy: _busyIds.contains(r.id),
                         onConfirm: () => _confirm(r),
                         onSnooze: () => _snooze(r),
+                        onExtend: () => _extend(r),
                         onActiveChanged: (active) => _run(
                           r.id,
                           () => _controller.setActive(r, active),
@@ -196,7 +211,7 @@ class _MedicationRemindersTabState extends ConsumerState<MedicationRemindersTab>
     );
   }
 
-  /// Prises attendues d'abord, puis reportées, à venir, prises et en pause.
+  /// Prises attendues d'abord, puis reportées, à venir, prises, en pause et terminées.
   static List<MedicationReminder> _sorted(List<MedicationReminder> list, DateTime now) =>
       [...list]..sort((a, b) {
         final byStatus = a.statusAt(now).index.compareTo(b.statusAt(now).index);

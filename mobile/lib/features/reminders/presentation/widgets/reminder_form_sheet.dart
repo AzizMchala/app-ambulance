@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/theme/widgets.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/medication_reminder.dart';
 import '../controllers/reminders_controller.dart';
 import 'reminder_format.dart';
+import 'treatment_days_field.dart';
 
 /// Feuille modale d'ajout ou de modification d'un rappel.
 class ReminderFormSheet extends ConsumerStatefulWidget {
@@ -34,10 +36,15 @@ class _ReminderFormSheetState extends ConsumerState<ReminderFormSheet> {
   late final TextEditingController _name;
   late final TextEditingController _dosage;
   late final TextEditingController _instructions;
+  late final TextEditingController _treatmentDays;
   late TimeOfDay _time;
   late ReminderFrequency _frequency;
   late final Set<int> _days;
   late bool _gesture;
+  late bool _limited;
+
+  /// Choisie par le patient. Sinon : aujourd'hui, ou demain si l'heure de prise est passée.
+  DateTime? _pickedStart;
   bool _busy = false;
   String? _error;
 
@@ -52,6 +59,9 @@ class _ReminderFormSheetState extends ConsumerState<ReminderFormSheet> {
     _frequency = r?.frequency ?? ReminderFrequency.daily;
     _days = {...?r?.daysOfWeek};
     _gesture = r?.snoozeGestureEnabled ?? true;
+    _limited = r?.isLimited ?? false;
+    _pickedStart = r?.startDate;
+    _treatmentDays = TextEditingController(text: _limited ? '${r!.totalDays}' : '7');
   }
 
   @override
@@ -59,11 +69,48 @@ class _ReminderFormSheetState extends ConsumerState<ReminderFormSheet> {
     _name.dispose();
     _dosage.dispose();
     _instructions.dispose();
+    _treatmentDays.dispose();
     super.dispose();
   }
 
   String get _timeText =>
       '${_time.hour.toString().padLeft(2, '0')}:${_time.minute.toString().padLeft(2, '0')}';
+
+  DateTime get _start {
+    final now = DateTime.now();
+    final passed = !DateTime(now.year, now.month, now.day, _time.hour, _time.minute).isAfter(now);
+    return _pickedStart ?? addDays(now, passed ? 1 : 0);
+  }
+
+  DateTime? get _end {
+    final days = TreatmentDaysField.parse(_treatmentDays.text);
+    return days == null ? null : addDays(_start, days - 1);
+  }
+
+  int _dosesLeft(DateTime end) => MedicationReminder(
+    id: '',
+    medicationName: '',
+    dosage: '',
+    scheduleTime: _timeText,
+    frequency: _frequency,
+    daysOfWeek: _days.toList(),
+    startDate: dayOnly(_start),
+    endDate: end,
+    createdAt: DateTime.now(),
+  ).dosesFrom(DateTime.now()).length;
+
+  Future<void> _pickStart() async {
+    final today = dayOnly(DateTime.now());
+    final current = dayOnly(_start);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: current.isBefore(today) ? current : today,
+      lastDate: addDays(today, maxTreatmentDays),
+      helpText: 'Premier jour du traitement',
+    );
+    if (picked != null && mounted) setState(() => _pickedStart = picked);
+  }
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(
@@ -84,6 +131,11 @@ class _ReminderFormSheetState extends ConsumerState<ReminderFormSheet> {
       setState(() => _error = 'Choisissez au moins un jour de la semaine.');
       return;
     }
+    final end = _limited ? _end : null;
+    if (end != null && widget.existing == null && _dosesLeft(end) == 0) {
+      setState(() => _error = 'Aucune prise ne tombe pendant ce traitement. Changez la durée, la date ou les jours.');
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -94,6 +146,8 @@ class _ReminderFormSheetState extends ConsumerState<ReminderFormSheet> {
       scheduleTime: _timeText,
       frequency: _frequency,
       daysOfWeek: _days.toList()..sort(),
+      startDate: _limited ? _start : null,
+      endDate: end,
       instructions: _instructions.text,
       isActive: widget.existing?.isActive ?? true,
       snoozeGestureEnabled: _gesture,
@@ -121,6 +175,7 @@ class _ReminderFormSheetState extends ConsumerState<ReminderFormSheet> {
     final l = AppLocalizations.of(context);
     final c = context.colors;
     final isEdit = widget.existing != null;
+    final end = _end;
 
     ChoiceChip chip({required String label, required bool selected, required VoidCallback onTap}) => ChoiceChip(
       label: Text(label),
@@ -223,6 +278,48 @@ class _ReminderFormSheetState extends ConsumerState<ReminderFormSheet> {
                       ),
                   ],
                 ),
+              ],
+              const SizedBox(height: AppSpace.x5),
+              Text('Durée du traitement', style: context.text.titleSmall),
+              const SizedBox(height: AppSpace.x2),
+              Wrap(
+                spacing: AppSpace.x2,
+                runSpacing: AppSpace.x1,
+                children: [
+                  chip(label: 'Continu', selected: !_limited, onTap: () => _limited = false),
+                  chip(label: 'Durée limitée', selected: _limited, onTap: () => _limited = true),
+                ],
+              ),
+              if (_limited) ...[
+                const SizedBox(height: AppSpace.x3),
+                AppCard(
+                  color: c.surfaceSunken,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.x4, vertical: AppSpace.x3),
+                  onTap: _busy ? null : _pickStart,
+                  child: Row(
+                    children: [
+                      Icon(Icons.today_rounded, color: c.action),
+                      const SizedBox(width: AppSpace.x3),
+                      Expanded(child: Text('Premier jour', style: context.text.titleSmall)),
+                      Text(Formatters.date(_start), style: context.text.titleSmall!.copyWith(color: c.action)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpace.x3),
+                TreatmentDaysField(
+                  controller: _treatmentDays,
+                  label: 'Nombre de jours',
+                  shortcuts: const [3, 5, 7, 10, 14, 30],
+                  enabled: !_busy,
+                  onChanged: () => setState(() {}),
+                ),
+                if (end != null) ...[
+                  const SizedBox(height: AppSpace.x2),
+                  Text(
+                    'Dernier jour : ${Formatters.date(end)} • prises à venir : ${_dosesLeft(end)}',
+                    style: context.text.bodySmall,
+                  ),
+                ],
               ],
               const SizedBox(height: AppSpace.x5),
               TextFormField(

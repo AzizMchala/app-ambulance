@@ -105,6 +105,63 @@ describe('Module E5 — Rappels de médicaments', () => {
     assert.ok(invalid.body.fields.daysOfWeek);
   });
 
+  const isoDay = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
+
+  it('traitement continu par défaut, ou limité avec une date de début et de fin', async () => {
+    const token = await registerPatient();
+    const continuous = await createReminder(token);
+    assert.equal(continuous.startDate, null);
+    assert.equal(continuous.endDate, null);
+
+    const limited = await createReminder(token, { startDate: isoDay(0), endDate: isoDay(6) });
+    assert.equal(limited.startDate, isoDay(0));
+    assert.equal(limited.endDate, isoDay(6));
+    const oneDay = await createReminder(token, { startDate: isoDay(1), endDate: isoDay(1) });
+    assert.equal(oneDay.endDate, isoDay(1));
+  });
+
+  it('refuse les durées de traitement impossibles', async () => {
+    const token = await registerPatient();
+    const cases = [
+      [{ startDate: '2030-01-10', endDate: '2030-01-09' }, 'endDate'],
+      [{ startDate: '2030-01-01', endDate: '2031-01-01' }, 'endDate'],
+      [{ startDate: '2030-02-30', endDate: '2030-03-05' }, 'startDate'],
+      [{ startDate: '2030-01-01' }, 'endDate'],
+      [{ endDate: '2030-01-01' }, 'startDate'],
+      [{ startDate: 20300101, endDate: '2030-01-05' }, 'startDate'],
+      [{ startDate: '2020-01-01', endDate: '2020-01-07' }, 'endDate'],
+      // Du mardi 1er au jeudi 3 janvier 2030 : aucun lundi.
+      [{ startDate: '2030-01-01', endDate: '2030-01-03', frequency: 'WEEKLY', daysOfWeek: [1] }, 'daysOfWeek']
+    ];
+    for (const [body, field] of cases) {
+      const res = await call(token, 'post', '', { ...doliprane, ...body });
+      assert.equal(res.status, 400, JSON.stringify(body));
+      assert.deepEqual(Object.keys(res.body.fields), [field], JSON.stringify(body));
+    }
+    assert.equal(await MedicationReminder.countDocuments(), 0);
+
+    // 365 jours exactement, et un jour choisi qui tombe pendant le traitement : acceptés.
+    await createReminder(token, { startDate: '2030-01-01', endDate: '2030-12-31' });
+    await createReminder(token, { startDate: '2030-01-01', endDate: '2030-01-03', frequency: 'WEEKLY', daysOfWeek: [2] });
+  });
+
+  it('prolonge un traitement sans perdre l\'historique, et annule le report en cours', async () => {
+    const token = await registerPatient();
+    const { id } = await createReminder(token, { startDate: isoDay(-3), endDate: isoDay(0) });
+    await call(token, 'post', `/${id}/confirm-intake`);
+    await call(token, 'post', `/${id}/snooze`);
+
+    const res = await call(token, 'put', `/${id}`, { ...doliprane, startDate: isoDay(-3), endDate: isoDay(5) });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.endDate, isoDay(5));
+    assert.equal(res.body.takenHistory.length, 1);
+    assert.equal(res.body.snoozedUntil, null);
+
+    const continuous = await call(token, 'put', `/${id}`, doliprane);
+    assert.equal(continuous.body.startDate, null);
+    assert.equal(continuous.body.endDate, null);
+  });
+
   it('modifie puis supprime un rappel', async () => {
     const token = await registerPatient();
     const { id } = await createReminder(token);
