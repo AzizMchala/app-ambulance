@@ -7,6 +7,7 @@ import '../../../../core/widgets/error_state_view.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/telemetry_status_badge.dart';
+import '../../../../core/widgets/barometer_status_badge.dart';
 import '../providers/report_provider.dart';
 import '../../domain/models/intervention_report.dart';
 
@@ -35,7 +36,11 @@ class ReportsListScreen extends ConsumerWidget {
         title: const Text('Rapports d\'intervention'),
         actions: [
           const Padding(
-            padding: EdgeInsets.only(right: 8.0),
+            padding: EdgeInsets.only(right: 4.0),
+            child: BarometerStatusBadge(),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(right: 4.0),
             child: TelemetryStatusBadge(),
           ),
           IconButton(
