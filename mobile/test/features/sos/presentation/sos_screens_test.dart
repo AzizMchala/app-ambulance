@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:urgences_medicales/app/theme/app_theme.dart';
+import 'package:urgences_medicales/core/errors/app_failure.dart';
 import 'package:urgences_medicales/core/services/location_service.dart';
 import 'package:urgences_medicales/features/auth/presentation/session_controller.dart';
+import 'package:urgences_medicales/features/sos/domain/entities/available_ambulance.dart';
 import 'package:urgences_medicales/features/sos/domain/entities/sos_location.dart';
 import 'package:urgences_medicales/features/sos/domain/entities/sos_request.dart';
 import 'package:urgences_medicales/features/sos/domain/entities/sos_status.dart';
@@ -62,6 +64,68 @@ Future<void> settle(WidgetTester tester) async {
 void main() {
   setUpAll(() => initializeDateFormatting('fr'));
 
+  const vehicle = AvailableAmbulance(
+    label: 'Secours Nord',
+    governorate: 'Bizerte',
+    vehicleType: 'MEDICALIZED',
+    bodyStyle: 'VAN',
+    specialties: [(name: 'Infirmier', quantity: 1)],
+    equipment: [(name: 'Masque', quantity: 3)],
+  );
+
+  testWidgets('avant le SOS, affiche la flotte sans GPS et actualise sans perdre l’adresse', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeSosRepository()..ambulances = [vehicle];
+    await pumpSos(tester, location: '/sos/new', repo: repo);
+    expect(find.text('1 ambulance disponible'), findsOneWidget);
+    expect(find.text('Secours Nord · Bizerte'), findsOneWidget);
+    expect(find.text('Fourgon · Médicalisée'), findsOneWidget);
+    expect(find.textContaining('Ambulancier · Infirmier', findRichText: true), findsOneWidget);
+    expect(find.textContaining('3 × Masque', findRichText: true), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Rue de Tunis');
+    repo.ambulances = [];
+    await tester.pump(const Duration(seconds: 16));
+    await settle(tester);
+    expect(find.textContaining('Aucune ambulance disponible'), findsOneWidget);
+    expect(find.text('Secours Nord · Bizerte'), findsNothing);
+    expect(find.text('Rue de Tunis'), findsOneWidget);
+    expect(repo.createdDrafts, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('indisponibilité du service, nouvel essai et affichage de plusieurs ambulances', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1250);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeSosRepository()..availabilityFailure = const NetworkFailure();
+    await pumpSos(tester, location: '/sos/new', repo: repo);
+    expect(find.textContaining('Disponibilités inconnues'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Rue de Tunis');
+    await tester.tap(find.text("Envoyer l'alerte SOS"));
+    await settle(tester);
+    expect(find.text("Envoyer l'alerte ?"), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await settle(tester);
+    repo.availabilityFailure = null;
+    repo.ambulances = [
+      vehicle,
+      const AvailableAmbulance(
+        label: 'Unité Sud', vehicleType: 'BASIC', bodyStyle: 'SUV', specialties: [], equipment: [],
+      ),
+    ];
+    await tester.tap(find.text('Réessayer').last);
+    await settle(tester);
+    expect(find.text('2 ambulances disponibles'), findsOneWidget);
+    await tester.tap(find.text('Voir toutes les ambulances'));
+    await settle(tester);
+    expect(find.text('Unité Sud'), findsOneWidget);
+    expect(find.textContaining('Aucun équipement opérationnel renseigné', findRichText: true), findsOneWidget);
+    expect(repo.createdDrafts, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('accueil : bouton SOS, état GPS réel, état vide', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
@@ -82,7 +146,8 @@ void main() {
       repo: FakeSosRepository(seed: [sosRequest(id: 7, status: SosStatus.accepted)]),
     );
     expect(find.text('Demande acceptée'), findsOneWidget);
-    expect(find.textContaining('Demande n° 7'), findsOneWidget);
+    expect(find.textContaining('Demande SOS'), findsOneWidget);
+    expect(find.textContaining('Demande n°'), findsNothing);
   });
 
   testWidgets('envoi sans GPS : adresse exigée, confirmation, puis suivi', (tester) async {

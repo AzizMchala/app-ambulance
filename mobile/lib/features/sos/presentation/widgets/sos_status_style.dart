@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:urgences_medicales/app/theme/app_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/status_pill.dart';

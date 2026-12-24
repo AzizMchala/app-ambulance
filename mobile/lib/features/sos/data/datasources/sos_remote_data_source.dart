@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_guard.dart';
 import '../../../../shared/models/page_result.dart';
+import '../../domain/entities/available_ambulance.dart';
 import '../../domain/entities/sos_draft.dart';
 import '../../domain/entities/sos_request.dart';
 import '../models/sos_models.dart';
@@ -15,6 +16,11 @@ class SosRemoteDataSource {
   static const _base = '/api/sos';
 
   Map<String, Object?> _map(Object? data) => (data! as Map).cast<String, Object?>();
+
+  Future<List<AvailableAmbulance>> availableAmbulances() => guardApi(() async {
+    final r = await _dio.get<Object?>('$_base/available-ambulances');
+    return [for (final item in r.data! as List<Object?>) SosJson.ambulance(_map(item))];
+  });
 
   Future<SosRequest> create(SosDraft draft) => guardApi(() async {
     final r = await _dio.post<Object?>(_base, data: SosJson.create(draft));

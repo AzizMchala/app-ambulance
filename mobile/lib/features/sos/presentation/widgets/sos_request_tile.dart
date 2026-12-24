@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:urgences_medicales/app/theme/app_icons.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -17,7 +17,7 @@ String sosLocationSummary(SosRequest r) {
   return '—';
 }
 
-/// Ligne d'historique : identifiant, date, heure, statut et localisation.
+/// Ligne d'historique : date, heure, statut et localisation.
 class SosRequestTile extends StatelessWidget {
   const SosRequestTile({super.key, required this.request, required this.onTap});
 
@@ -34,7 +34,7 @@ class SosRequestTile extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.all(AppSpace.x4),
       semanticLabel:
-          '${l.requestNumber(request.id)}, ${request.status.label(l)}, ${Formatters.date(request.createdAt)} ${Formatters.time(request.createdAt)}',
+          '${l.requestTitle}, ${request.status.label(l)}, ${Formatters.date(request.createdAt)} ${Formatters.time(request.createdAt)}',
       child: ExcludeSemantics(
         child: Row(
           children: [
@@ -46,7 +46,7 @@ class SosRequestTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(l.requestNumber(request.id), style: context.text.titleMedium)),
+                      Expanded(child: Text(l.requestTitle, style: context.text.titleMedium)),
                       StatusPill(label: request.status.label(l), tone: request.status.tone),
                     ],
                   ),

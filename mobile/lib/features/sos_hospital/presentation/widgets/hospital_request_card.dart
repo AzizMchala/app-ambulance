@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:urgences_medicales/app/theme/app_icons.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -32,7 +32,7 @@ class HospitalRequestCard extends StatelessWidget {
       onTap: onTap,
       padding: EdgeInsets.zero,
       semanticLabel:
-          '${item.patientName}, ${l.requestNumber(r.id)}, ${r.status.label(l)}, ${Formatters.relative(l, r.createdAt)}',
+          '${item.patientName}, ${l.requestTitle}, ${r.status.label(l)}, ${Formatters.relative(l, r.createdAt)}',
       child: ExcludeSemantics(
         child: IntrinsicHeight(
           child: Row(
@@ -61,7 +61,7 @@ class HospitalRequestCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${l.requestNumber(r.id)} · ${Formatters.relative(l, r.createdAt)}',
+                        '${l.requestTitle} · ${Formatters.relative(l, r.createdAt)}',
                         style: context.text.bodySmall!.copyWith(
                           color: pending ? c.onDangerTint : null,
                           fontWeight: pending ? FontWeight.w600 : null,

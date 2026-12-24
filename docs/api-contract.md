@@ -37,10 +37,24 @@ exigent `Authorization: Bearer <jeton>`. Documentation interactive : `/swagger-u
 |---|---|---|
 | POST | `/api/sos` | Créer. **201** + `Location`, ou **200** si `clientRequestId` déjà reçu (idempotence) |
 | GET | `/api/sos?page=0&size=20` | Mes demandes, plus récentes d'abord (`size` ≤ 50) |
+| GET | `/api/sos/available-ambulances` | Ambulances disponibles de l’hôpital, spécialités de l’équipe et matériel opérationnel |
 | GET | `/api/sos/{id}` | Détail |
 | GET | `/api/sos/{id}/status` | Statut léger pour le suivi : `{id, status, decisionMessage, updatedAt}` |
 | GET | `/api/sos/{id}/history` | Changements de statut, du plus ancien au plus récent |
 | POST | `/api/sos/{id}/cancel` | Annuler (seulement si `PENDING`) |
+
+La consultation des ambulances ne transmet aucune position du patient. Le champ `governorate`
+indique le secteur de rattachement. Chaque véhicule listé a un ambulancier approuvé.
+Les spécialités décrivent les autres membres de l'équipe. La liste peut être vide ou évoluer
+entre deux lectures. L'hôpital reste responsable de l'affectation après réception du SOS.
+
+```json
+[{
+  "label": "Unité Nord", "governorate": "Bizerte", "bodyStyle": "VAN", "vehicleType": "MEDICALIZED",
+  "specialties": [{"name": "Infirmier", "quantity": 1}],
+  "equipment": [{"name": "Masque", "quantity": 3}]
+}]
+```
 
 Création :
 

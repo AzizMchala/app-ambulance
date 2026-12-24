@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:urgences_medicales/app/theme/app_icons.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -19,6 +19,7 @@ import '../controllers/sos_location_controller.dart';
 import '../controllers/sos_submission_controller.dart';
 import '../providers/sos_providers.dart';
 import '../sos_paths.dart';
+import '../widgets/available_ambulances_card.dart';
 import '../widgets/location_status_card.dart';
 import '../widgets/sos_status_style.dart';
 
@@ -168,6 +169,8 @@ class _SosReviewScreenState extends ConsumerState<SosReviewScreen> {
                     const SizedBox(height: AppSpace.x4),
                     _SendFailure(failure: submission.failure),
                   ],
+                  const SizedBox(height: AppSpace.x4),
+                  const AvailableAmbulancesCard(),
                 ],
               ),
             ),

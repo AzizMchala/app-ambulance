@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:urgences_medicales/app/theme/app_icons.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -47,7 +47,7 @@ class HospitalDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.requestNumber(id)),
+        title: Text(l.requestTitle),
         actions: [
           if (detail.hasValue)
             IconButton(
@@ -163,7 +163,7 @@ class _Body extends StatelessWidget {
                       Text(state.item.patientName, style: context.text.headlineMedium),
                       const SizedBox(height: AppSpace.x1),
                       Text(
-                        '${l.hospitalPatientId(state.item.patientId)} · ${Formatters.relative(l, r.createdAt)}',
+                        '${Formatters.date(r.createdAt)} · ${Formatters.time(r.createdAt)} · ${Formatters.relative(l, r.createdAt)}',
                         style: context.text.bodySmall,
                       ),
                     ],
@@ -182,7 +182,7 @@ class _Body extends StatelessWidget {
                     children: [
                       Icon(PhosphorIconsLight.chatCircleText, color: c.inkSoft),
                       const SizedBox(width: AppSpace.x3),
-                      Expanded(child: Text(r.decisionMessage!, style: context.text.bodyLarge)),
+                      Expanded(child: Text(Formatters.sosMessage(r.decisionMessage!), style: context.text.bodyLarge)),
                     ],
                   ),
                 ),
