@@ -23,6 +23,7 @@ import '../widgets/emergency_contact_sheet.dart';
 import '../widgets/medical_id_card.dart';
 import '../widgets/privacy_shield_card.dart';
 import '../widgets/profile_edit_sheet.dart';
+import '../widgets/sos_hold_command_center.dart';
 import 'voice_triage_history_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -279,78 +280,168 @@ class _ProfileBody extends StatelessWidget {
       }
     }
     final completion = profile.completionPercent(hasPrimaryContact: primaryContact != null);
+    final c = context.colors;
+    final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
 
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
         padding: const EdgeInsets.only(bottom: AppSpace.x10),
         children: [
+          // En-tête prestigieux NAJD'ALERTE aux couleurs du logo
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: AppColors.headerGradient(brightness),
+              ),
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            padding: const EdgeInsets.fromLTRB(20, 12, 16, 20),
+            child: ContentFrame(
+              padding: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const NajdAlerteLogo(
+                        variant: NajdLogoVariant.markOnly,
+                        markSize: 32,
+                        showTagline: false,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l.profileGreeting(profile.firstName),
+                              style: context.text.titleSmall!.copyWith(
+                                color: c.ink,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              'NAJD\'ALERTE • Espace Urgences',
+                              style: context.text.bodySmall!.copyWith(color: c.inkSoft),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const ThemeToggleButton(onPeachHeader: true),
+                      const SizedBox(width: 2),
+                      const AccountMenuButton(),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: Text(l.profileTitle, style: context.text.headlineLarge)),
+                      AppButton(
+                        label: l.commonEdit,
+                        icon: Icons.edit_outlined,
+                        variant: AppButtonVariant.secondary,
+                        expand: false,
+                        compact: true,
+                        onPressed: onEditProfile,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(l.profileSubtitle, style: context.text.bodyMedium!.copyWith(color: c.inkSoft)),
+                ],
+              ),
+            ),
+          ),
+
           ContentFrame(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: AppSpace.x3),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(l.profileGreeting(profile.firstName), style: context.text.bodyMedium),
-                    ),
-                    Material(
-                      color: context.colors.actionTint,
-                      borderRadius: BorderRadius.circular(999),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(999),
-                        onTap: () {
-                          NajdHaptics.loginTap();
-                          Navigator.of(context).push(
-                            buildNajdFadeSlideRoute<void>(builder: (_) => const VoiceTriageScreen()),
-                          );
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.mic_rounded, size: 15, color: context.colors.action),
-                              const SizedBox(width: 4),
-                              Text(
-                                'SOS Vocal',
-                                style: TextStyle(
-                                  fontFamily: 'InstrumentSans',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: context.colors.action,
-                                ),
-                              ),
-                            ],
+                const SizedBox(height: AppSpace.x4),
+                SosHoldCommandCenter(
+                  profile: profile,
+                  primaryContact: primaryContact,
+                  onAddPrimaryContact: onAddContact,
+                ),
+                const SizedBox(height: AppSpace.x4),
+
+                // Accès Triage Vocal IA & Historique des vocales
+                Material(
+                  color: isDark ? const Color(0xFF1A222E) : NajdBrandColors.charcoal,
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                    onTap: () {
+                      NajdHaptics.loginTap();
+                      Navigator.of(context).push(
+                        buildNajdFadeSlideRoute<void>(builder: (_) => const VoiceTriageScreen()),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: const BoxDecoration(
+                              color: NajdBrandColors.coral,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.mic_rounded, color: Colors.white, size: 24),
                           ),
-                        ),
+                          const SizedBox(width: 14),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Décrire l'urgence à la voix",
+                                  style: TextStyle(
+                                    fontFamily: 'BricolageGrotesque',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'Triage IA • Fiche SAMU transmise avec votre dossier',
+                                  style: TextStyle(
+                                    fontFamily: 'InstrumentSans',
+                                    fontSize: 12.5,
+                                    color: Color(0xFFD1D5DB),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 15),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    const ThemeToggleButton(),
-                    const SizedBox(width: 2),
-                    const AccountMenuButton(),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: AppSpace.x1),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(child: Text(l.profileTitle, style: context.text.headlineLarge)),
-                    AppButton(
-                      label: l.commonEdit,
-                      icon: Icons.edit_outlined,
-                      variant: AppButtonVariant.secondary,
-                      expand: false,
-                      compact: true,
-                      onPressed: onEditProfile,
-                    ),
-                  ],
+                const SizedBox(height: AppSpace.x3),
+                AppButton(
+                  label: 'Historique des vocales',
+                  icon: Icons.history_rounded,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: () {
+                    NajdHaptics.loginTap();
+                    Navigator.of(context).push(
+                      buildNajdFadeSlideRoute<void>(builder: (_) => const VoiceTriageHistoryScreen()),
+                    );
+                  },
                 ),
-                const SizedBox(height: AppSpace.x1),
-                Text(l.profileSubtitle, style: context.text.bodyMedium),
-                const SizedBox(height: AppSpace.x4),
+                const SizedBox(height: AppSpace.x5),
+
                 PrivacyShieldWrapper(
                   child: MedicalIdCard(
                     profile: profile,
@@ -520,75 +611,6 @@ class _MedicalTab extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Material(
-          color: NajdBrandColors.charcoal,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            onTap: () {
-              NajdHaptics.loginTap();
-              Navigator.of(context).push(
-                buildNajdFadeSlideRoute<void>(builder: (_) => const VoiceTriageScreen()),
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: const BoxDecoration(
-                      color: NajdBrandColors.coral,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.mic_rounded, color: Colors.white, size: 24),
-                  ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Décrire l'urgence à la voix",
-                          style: TextStyle(
-                            fontFamily: 'BricolageGrotesque',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Triage IA • Fiche SAMU transmise avec votre dossier',
-                          style: TextStyle(
-                            fontFamily: 'InstrumentSans',
-                            fontSize: 12.5,
-                            color: Color(0xFFD1D5DB),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 15),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpace.x3),
-        AppButton(
-          label: 'Historique des vocales',
-          icon: Icons.history_rounded,
-          variant: AppButtonVariant.secondary,
-          onPressed: () {
-            NajdHaptics.loginTap();
-            Navigator.of(context).push(
-              buildNajdFadeSlideRoute<void>(builder: (_) => const VoiceTriageHistoryScreen()),
-            );
-          },
-        ),
-        const SizedBox(height: AppSpace.x5),
         const SectionLabel('Confidentialité & Capteur'),
         const PrivacyShieldControlCard(),
         const SizedBox(height: AppSpace.x3),

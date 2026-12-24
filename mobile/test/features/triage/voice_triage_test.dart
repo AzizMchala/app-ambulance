@@ -322,7 +322,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('SOS'), findsOneWidget);
+    expect(find.text('SOS'), findsWidgets);
     expect(find.text('Historique'), findsOneWidget);
     expect(find.text('Rendez-vous'), findsOneWidget);
     expect(find.text('Rappels'), findsOneWidget);

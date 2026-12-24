@@ -236,7 +236,10 @@ void main() {
     await tester.pumpWidget(_buildApp(user: patient, repo: repo));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Contacts (2)'));
+    final contactsTab = find.text('Contacts (2)');
+    await tester.ensureVisible(contactsTab);
+    await tester.pumpAndSettle();
+    await tester.tap(contactsTab);
     await tester.pumpAndSettle();
 
     expect(find.text('Amira Ben Moussa'), findsWidgets);
