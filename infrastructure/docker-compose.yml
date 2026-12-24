@@ -1,0 +1,36 @@
+name: urgences-e1
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 8082
+      MONGO_URI: mongodb://mongo:27017/urgences_medicales
+      JWT_SECRET: ${URGENCES_JWT_SECRET:?définir URGENCES_JWT_SECRET (32 caractères min.)}
+      JWT_EXPIRES_IN: 12h
+      NODE_ENV: development
+    volumes:
+      - uploads-data:/app/public/uploads
+    ports:
+      - "127.0.0.1:8082:8082"
+
+volumes:
+  mongo-data:
+  uploads-data:

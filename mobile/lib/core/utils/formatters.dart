@@ -1,0 +1,31 @@
+import 'package:intl/intl.dart';
+
+import '../../l10n/app_localizations.dart';
+
+/// Formats d'affichage communs (dates, heures et durées relatives en français).
+abstract final class Formatters {
+  static String date(DateTime d, [String locale = 'fr']) => DateFormat('d MMM y', locale).format(d);
+
+  static String dateLong(DateTime d, [String locale = 'fr']) => DateFormat('d MMMM y', locale).format(d);
+
+  static String time(DateTime d, [String locale = 'fr']) => DateFormat('HH:mm', locale).format(d);
+
+  static String isoDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+
+  static int computeAge(DateTime birthDate, {DateTime? now}) {
+    final today = now ?? DateTime.now();
+    var age = today.year - birthDate.year;
+    if (today.month < birthDate.month || (today.month == birthDate.month && today.day < birthDate.day)) {
+      age--;
+    }
+    return age < 0 ? 0 : age;
+  }
+
+  static String relative(AppLocalizations l, DateTime d, {DateTime? now}) {
+    final diff = (now ?? DateTime.now()).difference(d);
+    if (diff.inMinutes < 1) return l.relativeNow;
+    if (diff.inMinutes < 60) return l.relativeMinutes(diff.inMinutes);
+    if (diff.inHours < 24) return l.relativeHours(diff.inHours);
+    return l.relativeAt('${date(d)} · ${time(d)}');
+  }
+}

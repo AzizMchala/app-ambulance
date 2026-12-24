@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    container_name: urgences_e1_backend
+    ports:
+      - "${PORT:-8082}:${PORT:-8082}"
+    environment:
+      PORT: ${PORT:-8082}
+      MONGO_URI: mongodb://mongo:27017/urgences_medicales
+      JWT_SECRET: ${JWT_SECRET:-urgences-e1-dev-secret-key-min-32-characters-long-2026}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
+      NODE_ENV: development
+    volumes:
+      - uploads_data:/app/public/uploads
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8
+    container_name: urgences_e1_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+  uploads_data:

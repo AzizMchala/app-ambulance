@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "dev",
+  "API_BASE_URL": "http://127.0.0.1:8082",
+  "GOOGLE_SERVER_CLIENT_ID": "86610322230-uml01sibgaku986bh3in8972274pnubq.apps.googleusercontent.com"
+}

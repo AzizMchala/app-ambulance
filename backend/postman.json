@@ -1,0 +1,142 @@
+{
+  "info": {
+    "name": "Urgences Médicales — Module E1 (Node.js + MongoDB)",
+    "description": "Collection Postman pour l'authentification JWT, le profil patient (avec upload d'avatar Multer) et les contacts d'urgence.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8082", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "contact_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Elyes Ben Moussa\",\n  \"email\": \"elyes@test.tn\",\n  \"phone\": \"+216 22 111 222\",\n  \"password\": \"motdepasse123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"elyes@test.tn\",\n  \"password\": \"motdepasse123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/auth/me", "host": ["{{base_url}}"], "path": ["api", "auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/profile", "host": ["{{base_url}}"], "path": ["api", "profile"] }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Elyes Ben Moussa\",\n  \"phone\": \"+216 22 111 222\",\n  \"dateOfBirth\": \"1998-05-14\",\n  \"gender\": \"MALE\",\n  \"address\": \"10 Rue de Carthage\",\n  \"city\": \"Tunis\",\n  \"bloodType\": \"O+\",\n  \"allergies\": \"Pénicilline\",\n  \"medicalNotes\": \"Asthme léger.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/profile", "host": ["{{base_url}}"], "path": ["api", "profile"] }
+          }
+        },
+        {
+          "name": "Upload Avatar",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "avatar", "type": "file", "src": [] }]
+            },
+            "url": { "raw": "{{base_url}}/api/profile/avatar", "host": ["{{base_url}}"], "path": ["api", "profile", "avatar"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Emergency Contacts",
+      "item": [
+        {
+          "name": "List Contacts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/emergency-contacts", "host": ["{{base_url}}"], "path": ["api", "emergency-contacts"] }
+          }
+        },
+        {
+          "name": "Create Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Amira Ben Moussa\",\n  \"relationship\": \"Mère\",\n  \"phone\": \"+216 22 333 444\",\n  \"isPrimary\": true\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/emergency-contacts", "host": ["{{base_url}}"], "path": ["api", "emergency-contacts"] }
+          }
+        },
+        {
+          "name": "Update Contact",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Amira Ben Moussa\",\n  \"relationship\": \"Mère\",\n  \"phone\": \"+216 22 333 445\",\n  \"isPrimary\": true\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/emergency-contacts/{{contact_id}}", "host": ["{{base_url}}"], "path": ["api", "emergency-contacts", "{{contact_id}}"] }
+          }
+        },
+        {
+          "name": "Delete Contact",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/emergency-contacts/{{contact_id}}", "host": ["{{base_url}}"], "path": ["api", "emergency-contacts", "{{contact_id}}"] }
+          }
+        }
+      ]
+    }
+  ]
+}
