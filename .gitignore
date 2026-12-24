@@ -11,3 +11,9 @@ mobile/build/
 .vscode/
 .DS_Store
 Thumbs.db
+
+node_modules/
+.gradle/
+/build/
+local.properties
+backend/.data/
