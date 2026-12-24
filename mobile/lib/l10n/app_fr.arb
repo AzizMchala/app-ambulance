@@ -1,0 +1,183 @@
+{
+  "@@locale": "fr",
+  "appTitle": "NAJD'ALERTE",
+  "commonRetry": "Réessayer",
+  "commonCancel": "Annuler",
+  "commonClose": "Fermer",
+  "commonSave": "Enregistrer",
+  "commonDelete": "Supprimer",
+  "commonEdit": "Modifier",
+  "commonAdd": "Ajouter",
+  "commonNotProvided": "Non renseigné",
+  "errorNetwork": "Pas de connexion au serveur. Vérifiez votre réseau.",
+  "errorTimeout": "Le serveur met trop de temps à répondre.",
+  "errorUnauthenticated": "Votre session a expiré. Reconnectez-vous.",
+  "errorForbidden": "Vous n'avez pas accès à cette ressource.",
+  "errorNotFound": "Élément introuvable.",
+  "errorValidation": "Certaines informations sont invalides.",
+  "errorServer": "Le serveur a rencontré une erreur. Réessayez dans un instant.",
+  "errorUnexpected": "Une erreur inattendue est survenue.",
+  "authLoginTitle": "Connexion",
+  "authLoginSubtitle": "Accédez à votre passeport médical d'urgence.",
+  "authEmail": "Adresse e-mail",
+  "authPassword": "Mot de passe",
+  "authPhone": "Téléphone",
+  "authPhoneOptional": "Téléphone (facultatif)",
+  "authLoginAction": "Se connecter",
+  "authNoAccount": "Pas encore de compte ?",
+  "authCreateAccount": "Créer un compte",
+  "authRegisterTitle": "Créer un compte",
+  "authRegisterSubtitle": "Préparez vos informations vitales pour les secours.",
+  "authFullName": "Nom complet",
+  "authRegisterAction": "Créer mon compte",
+  "authHaveAccount": "Déjà inscrit ?",
+  "authInvalidCredentials": "E-mail ou mot de passe incorrect.",
+  "authEmailTaken": "Cette adresse e-mail est déjà utilisée.",
+  "authEmailInvalid": "Adresse e-mail invalide.",
+  "authPasswordTooShort": "8 caractères minimum.",
+  "authPasswordHintInitial": "12+ caractères ou quelques mots simples fonctionnent bien.",
+  "authPasswordTooShortCount": "Trop court ({count}/8 caractères minimum).",
+  "@authPasswordTooShortCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authPasswordCommonPattern": "Motif courant. La longueur bat les symboles.",
+  "authPasswordWeakAddMore": "Faible. Ajoutez encore un mot ou des caractères.",
+  "authPasswordFair": "Correct. Un peu plus long pour être optimal.",
+  "authPasswordStrong": "Robuste. La longueur protège votre dossier.",
+  "authCreatingAccount": "Création du compte…",
+  "authAccountCreated": "Compte créé",
+  "authFieldRequired": "Champ obligatoire.",
+  "authLogout": "Se déconnecter",
+  "authLogoutTitle": "Se déconnecter ?",
+  "authLogoutBody": "Vous devrez vous reconnecter pour modifier votre dossier médical.",
+  "authLogoutConfirm": "Déconnexion",
+  "profileGreeting": "Bonjour {name}",
+  "@profileGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTitle": "Profil patient",
+  "profileSubtitle": "Carte d'identité médicale et contacts d'urgence.",
+  "profileCardTitle": "CARTE D'IDENTITÉ MÉDICALE",
+  "profileCardReady": "Dossier prêt",
+  "profileCardIncomplete": "À compléter",
+  "profileCompletionLabel": "Dossier complété à {percent} %",
+  "@profileCompletionLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCompletionHint": "Renseignez votre groupe sanguin, vos allergies et au moins un contact principal.",
+  "profileTabMedical": "Dossier médical",
+  "profileTabContacts": "Contacts ({count})",
+  "@profileTabContacts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileSectionIdentity": "Identité & Coordonnées",
+  "profileSectionAddress": "Adresse de résidence",
+  "profileSectionMedical": "Informations cliniques vitales",
+  "profileSectionAccount": "Session",
+  "profileFullName": "Nom complet",
+  "profileEmail": "Adresse e-mail",
+  "profilePhone": "Téléphone",
+  "profileDateOfBirth": "Date de naissance",
+  "profileAgeYears": "{years} ans",
+  "@profileAgeYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "profileGender": "Genre",
+  "profileGenderFemale": "Femme",
+  "profileGenderMale": "Homme",
+  "profileGenderOther": "Autre",
+  "profileAddress": "Adresse",
+  "profileCity": "Ville",
+  "profileBloodType": "Groupe sanguin",
+  "profileBloodTypeUnknown": "Non défini",
+  "profileAllergies": "Allergies connues",
+  "profileAllergiesEmpty": "Aucune allergie signalée",
+  "profileMedicalNotes": "Notes médicales & traitements",
+  "profileMedicalNotesEmpty": "Aucune note particulière pour les secours",
+  "profileUpdatedAt": "Mis à jour {when}",
+  "@profileUpdatedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEditAction": "Modifier mon profil",
+  "profileEditTitle": "Modifier le dossier médical",
+  "profileEditSubtitle": "Ces informations s'affichent immédiatement sur votre carte d'urgence.",
+  "profileSaveSuccess": "Profil médical enregistré.",
+  "profileSelectDate": "Choisir une date",
+  "profileClearDate": "Effacer la date",
+  "profileContactsTitle": "Contacts d'urgence",
+  "profileContactsSubtitle": "Personnes prévenues en priorité lors d'une alerte.",
+  "profileContactsEmptyTitle": "Aucun contact d'urgence",
+  "profileContactsEmptyBody": "Ajoutez un proche de confiance à contacter immédiatement en cas d'urgence.",
+  "profileAddContact": "Ajouter un contact",
+  "profileEditContact": "Modifier le contact",
+  "profileContactName": "Nom complet du contact",
+  "profileContactRelationship": "Lien de parenté (ex. Mère, Conjoint)",
+  "profileContactPhone": "Numéro de téléphone",
+  "profileContactPrimaryToggle": "Définir comme contact principal",
+  "profileContactPrimaryHint": "Un seul contact principal est actif à la fois.",
+  "profilePrimaryContactBadge": "Contact principal",
+  "profileSetAsPrimary": "Définir comme principal",
+  "profileContactSaved": "Contact d'urgence enregistré.",
+  "profileContactPrimaryUpdated": "Contact principal mis à jour.",
+  "profileContactDeleted": "Contact supprimé.",
+  "profileDeleteContactTitle": "Supprimer ce contact ?",
+  "profileDeleteContactBody": "{name} ne figurera plus dans vos contacts d'urgence.",
+  "@profileDeleteContactBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAllergyAlertPrefix": "Allergies",
+  "profileQuickCallSamu": "Appeler le 190 (SAMU)",
+  "relativeNow": "à l'instant",
+  "relativeMinutes": "il y a {n} min",
+  "@relativeMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHours": "il y a {n} h",
+  "@relativeHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeAt": "le {date}",
+  "@relativeAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
+}
