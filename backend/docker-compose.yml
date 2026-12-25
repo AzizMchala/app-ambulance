@@ -1,30 +1,46 @@
 services:
   app:
     build: .
-    container_name: urgences_e1_backend
+    container_name: urgences_backend
     ports:
-      - "${PORT:-8082}:${PORT:-8082}"
+      - "${PORT:-8082}:8082"
     environment:
-      PORT: ${PORT:-8082}
-      MONGO_URI: mongodb://mongo:27017/urgences_medicales
-      JWT_SECRET: ${JWT_SECRET:-urgences-e1-dev-secret-key-min-32-characters-long-2026}
+      PORT: 8082
+      DATABASE_URL: postgres://urgences:${POSTGRES_PASSWORD:?à définir dans backend/.env}@postgres:5432/urgences_medicales
+      JWT_SECRET: ${JWT_SECRET:?à définir dans backend/.env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
-      NODE_ENV: development
+      NODE_ENV: ${NODE_ENV:-development}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      DEFAULT_ADMIN_EMAIL: ${DEFAULT_ADMIN_EMAIL:-}
+      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-}
+      GMAIL_USER: ${GMAIL_USER:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     volumes:
       - uploads_data:/app/public/uploads
     depends_on:
-      - mongo
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
-  mongo:
-    image: mongo:8
-    container_name: urgences_e1_mongo
+  postgres:
+    image: postgres:17-alpine
+    container_name: urgences_postgres
+    environment:
+      POSTGRES_DB: urgences_medicales
+      POSTGRES_USER: urgences
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans backend/.env}
     ports:
-      - "27017:27017"
+      - "127.0.0.1:5432:5432"
     volumes:
-      - mongo_data:/data/db
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urgences -d urgences_medicales"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
     restart: unless-stopped
 
 volumes:
-  mongo_data:
+  postgres_data:
   uploads_data:

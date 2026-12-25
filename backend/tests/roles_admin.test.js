@@ -1,11 +1,8 @@
 const { describe, it, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
-const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 
-process.env.NODE_ENV = 'test';
-process.env.JWT_SECRET = 'test-only-secret-key-min-32-characters-long-2026';
+const { startDatabase, resetDatabase, stopDatabase } = require('./helpers/database');
 
 const app = require('../app');
 const User = require('../models/User');
@@ -15,20 +12,16 @@ const {
   DEFAULT_ADMIN_PASSWORD
 } = require('../services/seedAdmin');
 
-let mongoServer;
-
 before(async () => {
-  mongoServer = await MongoMemoryServer.create();
-  await mongoose.connect(mongoServer.getUri());
+  await startDatabase();
 });
 
 after(async () => {
-  await mongoose.disconnect();
-  if (mongoServer) await mongoServer.stop();
+  await stopDatabase();
 });
 
 beforeEach(async () => {
-  await User.deleteMany({});
+  await resetDatabase();
 });
 
 describe('Rôles, Admin & Limites Client/Staff (E3/E6)', () => {

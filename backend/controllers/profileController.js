@@ -1,3 +1,4 @@
+const { sequelize } = require('../config/database');
 const PatientProfile = require('../models/PatientProfile');
 const { GENDERS, BLOOD_TYPES } = PatientProfile;
 const { ApiError } = require('../middlewares/errorHandler');
@@ -18,7 +19,7 @@ function formatDateOnly(date) {
 function formatProfile(user, profile) {
   if (!profile) {
     return {
-      id: String(user._id),
+      id: String(user.id),
       fullName: user.fullName,
       email: user.email,
       phone: user.phone ?? null,
@@ -34,7 +35,7 @@ function formatProfile(user, profile) {
     };
   }
   return {
-    id: String(user._id),
+    id: String(user.id),
     fullName: user.fullName,
     email: user.email,
     phone: user.phone ?? null,
@@ -52,7 +53,7 @@ function formatProfile(user, profile) {
 
 exports.getProfile = async (req, res, next) => {
   try {
-    const profile = await PatientProfile.findOne({ userId: req.user._id });
+    const profile = await PatientProfile.findOne({ where: { userId: req.user.id } });
     return res.status(200).json(formatProfile(req.user, profile));
   } catch (error) {
     return next(error);
@@ -82,7 +83,7 @@ exports.updateProfile = async (req, res, next) => {
       if (Number.isNaN(candidate.getTime()) || candidate >= todayEnd) {
         fields.dateOfBirth = 'La date de naissance doit être passée et valide.';
       } else {
-        parsedDob = candidate;
+        parsedDob = candidate.toISOString().slice(0, 10);
       }
     }
 
@@ -122,12 +123,11 @@ exports.updateProfile = async (req, res, next) => {
 
     req.user.fullName = cleanName;
     req.user.phone = cleanPhone;
-    await req.user.save();
-
-    const profile = await PatientProfile.findOneAndUpdate(
-      { userId: req.user._id },
-      {
-        $set: {
+    const profile = await sequelize.transaction(async (transaction) => {
+      await req.user.save({ transaction });
+      const [saved] = await PatientProfile.upsert(
+        {
+          userId: req.user.id,
           dateOfBirth: parsedDob,
           gender: cleanGender,
           address: cleanAddress,
@@ -135,10 +135,11 @@ exports.updateProfile = async (req, res, next) => {
           bloodType: cleanBlood,
           allergies: cleanAllergies,
           medicalNotes: cleanNotes
-        }
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
-    );
+        },
+        { conflictFields: ['user_id'], transaction }
+      );
+      return saved;
+    });
 
     return res.status(200).json(formatProfile(req.user, profile));
   } catch (error) {
@@ -154,7 +155,7 @@ exports.uploadAvatar = async (req, res, next) => {
     req.user.avatarUrl = `/uploads/${req.file.filename}`;
     await req.user.save();
 
-    const profile = await PatientProfile.findOne({ userId: req.user._id });
+    const profile = await PatientProfile.findOne({ where: { userId: req.user.id } });
     return res.status(200).json(formatProfile(req.user, profile));
   } catch (error) {
     return next(error);

@@ -1,27 +1,45 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
-const mongoose = require('mongoose');
+const { sequelize } = require('./config/database');
+const { migrate } = require('./db/migrate');
 const app = require('./app');
 const { ensureDefaultAdmin } = require('./services/seedAdmin');
 
-const PORT = process.env.PORT || 8082;
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/urgences_medicales';
+/** Prépare la base, écoute, et renvoie la fonction d'arrêt propre. */
+async function startServer() {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    throw new Error('JWT_SECRET doit contenir au moins 32 caractères.');
+  }
+  await sequelize.authenticate();
+  await migrate({ log: console.log });
+  await ensureDefaultAdmin();
 
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  console.error('JWT_SECRET doit contenir au moins 32 caractères.');
-  process.exit(1);
+  const port = Number(process.env.PORT) || 8082;
+  const server = await new Promise((resolve, reject) => {
+    const listening = app.listen(port, (error) => (error ? reject(error) : resolve(listening)));
+  });
+  console.log(`Serveur démarré sur http://localhost:${port}`);
+
+  return async () => {
+    await new Promise((resolve) => {
+      server.close(resolve);
+      server.closeIdleConnections();
+    });
+    await sequelize.close();
+  };
 }
 
-mongoose
-  .connect(MONGO_URI)
-  .then(async () => {
-    console.log('Connecté à MongoDB avec succès');
-    await ensureDefaultAdmin();
-    app.listen(PORT, () => {
-      console.log(`Serveur démarré sur http://localhost:${PORT}`);
+module.exports = { startServer };
+
+if (require.main === module) {
+  startServer()
+    .then((stop) => {
+      const shutdown = () => stop().then(() => process.exit(0));
+      process.once('SIGINT', shutdown);
+      process.once('SIGTERM', shutdown);
+    })
+    .catch((error) => {
+      console.error('Démarrage impossible :', error.message);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error('Erreur de connexion MongoDB :', err);
-    process.exit(1);
-  });
+}

@@ -1,6 +1,7 @@
-const mongoose = require('mongoose');
+const { sequelize } = require('../config/database');
 const EmergencyContact = require('../models/EmergencyContact');
 const { ApiError } = require('../middlewares/errorHandler');
+const { isRecordId } = require('../utils/ids');
 
 function normalizeNullable(value) {
   if (value === undefined || value === null) return null;
@@ -10,7 +11,7 @@ function normalizeNullable(value) {
 
 function formatContact(contact) {
   return {
-    id: String(contact._id),
+    id: String(contact.id),
     fullName: contact.fullName,
     relationship: contact.relationship ?? null,
     phone: contact.phone,
@@ -49,10 +50,10 @@ function validateContactBody(body) {
 }
 
 async function findOwnedContact(patientId, contactId) {
-  if (!mongoose.Types.ObjectId.isValid(contactId)) {
+  if (!isRecordId(contactId)) {
     throw ApiError.notFound('CONTACT_NOT_FOUND', 'Contact d\'urgence introuvable.');
   }
-  const contact = await EmergencyContact.findById(contactId);
+  const contact = await EmergencyContact.findByPk(contactId);
   if (!contact) {
     throw ApiError.notFound('CONTACT_NOT_FOUND', 'Contact d\'urgence introuvable.');
   }
@@ -62,10 +63,17 @@ async function findOwnedContact(patientId, contactId) {
   return contact;
 }
 
+/** Un seul contact principal : l'ancien cède sa place dans la même transaction. */
+function releasePrimary(patientId, transaction) {
+  return EmergencyContact.update({ isPrimary: false }, { where: { patientId, isPrimary: true }, transaction });
+}
+
 exports.listContacts = async (req, res, next) => {
   try {
-    const items = await EmergencyContact.find({ patientId: req.user._id })
-      .sort({ isPrimary: -1, createdAt: 1, _id: 1 });
+    const items = await EmergencyContact.findAll({
+      where: { patientId: req.user.id },
+      order: [['isPrimary', 'DESC'], ['createdAt', 'ASC'], ['id', 'ASC']]
+    });
     return res.status(200).json(items.map(formatContact));
   } catch (error) {
     return next(error);
@@ -75,15 +83,9 @@ exports.listContacts = async (req, res, next) => {
 exports.createContact = async (req, res, next) => {
   try {
     const data = validateContactBody(req.body || {});
-    if (data.isPrimary) {
-      await EmergencyContact.updateMany(
-        { patientId: req.user._id, isPrimary: true },
-        { $set: { isPrimary: false } }
-      );
-    }
-    const created = await EmergencyContact.create({
-      patientId: req.user._id,
-      ...data
+    const created = await sequelize.transaction(async (transaction) => {
+      if (data.isPrimary) await releasePrimary(req.user.id, transaction);
+      return EmergencyContact.create({ patientId: req.user.id, ...data }, { transaction });
     });
     return res.status(201).json(formatContact(created));
   } catch (error) {
@@ -94,20 +96,12 @@ exports.createContact = async (req, res, next) => {
 exports.updateContact = async (req, res, next) => {
   try {
     const data = validateContactBody(req.body || {});
-    const contact = await findOwnedContact(req.user._id, req.params.id);
+    const contact = await findOwnedContact(req.user.id, req.params.id);
 
-    if (data.isPrimary && !contact.isPrimary) {
-      await EmergencyContact.updateMany(
-        { patientId: req.user._id, isPrimary: true },
-        { $set: { isPrimary: false } }
-      );
-    }
-
-    contact.fullName = data.fullName;
-    contact.relationship = data.relationship;
-    contact.phone = data.phone;
-    contact.isPrimary = data.isPrimary;
-    await contact.save();
+    await sequelize.transaction(async (transaction) => {
+      if (data.isPrimary && !contact.isPrimary) await releasePrimary(req.user.id, transaction);
+      await contact.update(data, { transaction });
+    });
 
     return res.status(200).json(formatContact(contact));
   } catch (error) {
@@ -117,8 +111,8 @@ exports.updateContact = async (req, res, next) => {
 
 exports.deleteContact = async (req, res, next) => {
   try {
-    const contact = await findOwnedContact(req.user._id, req.params.id);
-    await contact.deleteOne();
+    const contact = await findOwnedContact(req.user.id, req.params.id);
+    await contact.destroy();
     return res.status(204).send();
   } catch (error) {
     return next(error);

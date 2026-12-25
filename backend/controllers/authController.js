@@ -17,7 +17,7 @@ function normalizeNullable(value) {
 
 function formatUser(user) {
   return {
-    id: String(user._id),
+    id: String(user.id),
     fullName: user.fullName,
     email: user.email,
     phone: user.phone ?? null,
@@ -38,7 +38,7 @@ function issueToken(user) {
     {
       algorithm: 'HS256',
       issuer: 'urgences-api',
-      subject: String(user._id),
+      subject: String(user.id),
       expiresIn
     }
   );
@@ -83,7 +83,7 @@ exports.register = async (req, res, next) => {
       throw ApiError.validation(fields);
     }
 
-    const exists = await User.exists({ email: cleanEmail });
+    const exists = await User.count({ where: { email: cleanEmail } });
     if (exists) {
       throw ApiError.conflict('EMAIL_TAKEN', 'Cette adresse e-mail est déjà utilisée.');
     }
@@ -119,7 +119,7 @@ exports.login = async (req, res, next) => {
       throw ApiError.validation(fields);
     }
 
-    const user = await User.findOne({ email: cleanEmail });
+    const user = await User.findOne({ where: { email: cleanEmail } });
     const hasHash = Boolean(user && user.passwordHash);
     const ok = await bcrypt.compare(password, hasHash ? user.passwordHash : DUMMY_HASH);
     if (!user || !hasHash || !ok) {
@@ -159,7 +159,7 @@ exports.googleLogin = async (req, res, next) => {
       accessToken: normalizeNullable(accessToken)
     });
 
-    let user = await User.findOne({ email: googleUser.email });
+    let user = await User.findOne({ where: { email: googleUser.email.trim().toLowerCase() } });
     if (!user) {
       const fallbackName = googleUser.email.split('@')[0];
       const cleanName = (googleUser.name && googleUser.name.length >= 2 ? googleUser.name : fallbackName).slice(0, 120);
@@ -236,7 +236,7 @@ exports.biometricLogin = async (req, res, next) => {
       throw ApiError.validation(fields);
     }
 
-    const user = await User.findOne({ email: cleanEmail });
+    const user = await User.findOne({ where: { email: cleanEmail } });
     const candidateHash = hashBiometricToken(cleanToken);
     if (!user || !safeHashEquals(candidateHash, user.biometricTokenHash)) {
       throw new ApiError(401, 'INVALID_CREDENTIALS', 'Session biométrique expirée ou non reconnue.');
@@ -259,7 +259,7 @@ exports.forgotPassword = async (req, res, next) => {
     }
 
     let delivery = { deliveryMode: 'none', previewUrl: null };
-    const user = await User.findOne({ email: cleanEmail });
+    const user = await User.findOne({ where: { email: cleanEmail } });
     if (user && user.isActive) {
       const code = String(crypto.randomInt(100000, 1000000));
       user.resetCodeHash = hashBiometricToken(code);
@@ -304,7 +304,7 @@ exports.resetPassword = async (req, res, next) => {
       throw ApiError.validation(fields);
     }
 
-    const user = await User.findOne({ email: cleanEmail });
+    const user = await User.findOne({ where: { email: cleanEmail } });
     if (!user || !user.resetCodeHash || !user.resetCodeExpiresAt || user.resetCodeExpiresAt < new Date()) {
       throw new ApiError(400, 'INVALID_RESET_CODE', 'Code de réinitialisation invalide ou expiré.');
     }

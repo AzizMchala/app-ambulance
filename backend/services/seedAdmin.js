@@ -9,12 +9,17 @@ const DEFAULT_ADMIN_NAME = process.env.DEFAULT_ADMIN_NAME || "Administrateur NAJ
  * Crée un compte ADMIN par défaut de façon idempotente s'il n'en existe aucun.
  */
 async function ensureDefaultAdmin() {
-  const existingAdmin = await User.findOne({ role: 'ADMIN' });
+  const existingAdmin = await User.findOne({ where: { role: 'ADMIN' } });
   if (existingAdmin) {
     return existingAdmin;
   }
 
-  const existingByEmail = await User.findOne({ email: DEFAULT_ADMIN_EMAIL });
+  // Le mot de passe par défaut est public (dépôt Git) : jamais sur un serveur en production.
+  if (process.env.NODE_ENV === 'production' && !process.env.DEFAULT_ADMIN_PASSWORD) {
+    throw new Error('Définissez DEFAULT_ADMIN_PASSWORD pour créer le premier administrateur.');
+  }
+
+  const existingByEmail = await User.findOne({ where: { email: DEFAULT_ADMIN_EMAIL } });
   if (existingByEmail) {
     existingByEmail.role = 'ADMIN';
     existingByEmail.isActive = true;

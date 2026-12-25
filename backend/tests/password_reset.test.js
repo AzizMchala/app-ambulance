@@ -1,32 +1,25 @@
 const { describe, it, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
-const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 
-process.env.NODE_ENV = 'test';
-process.env.JWT_SECRET = 'test-only-secret-key-min-32-characters-long-2026';
+const { startDatabase, resetDatabase, stopDatabase } = require('./helpers/database');
 
 const app = require('../app');
 const User = require('../models/User');
 const { setMailerForTest } = require('../services/mailerService');
 
-let mongoServer;
-
 before(async () => {
-  mongoServer = await MongoMemoryServer.create();
-  await mongoose.connect(mongoServer.getUri());
+  await startDatabase();
 });
 
 after(async () => {
   setMailerForTest(null);
-  await mongoose.disconnect();
-  if (mongoServer) await mongoServer.stop();
+  await stopDatabase();
 });
 
 beforeEach(async () => {
   setMailerForTest(null);
-  await User.deleteMany({});
+  await resetDatabase();
 });
 
 describe('Mot de passe oublié & réinitialisation par e-mail', () => {

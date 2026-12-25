@@ -1,32 +1,25 @@
 const { describe, it, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
-const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 
-process.env.NODE_ENV = 'test';
-process.env.JWT_SECRET = 'test-only-secret-key-min-32-characters-long-2026';
+const { startDatabase, resetDatabase, stopDatabase } = require('./helpers/database');
 
 const app = require('../app');
 const User = require('../models/User');
 const { setGoogleVerifierForTest } = require('../services/googleAuthVerifier');
 
-let mongoServer;
-
 before(async () => {
-  mongoServer = await MongoMemoryServer.create();
-  await mongoose.connect(mongoServer.getUri());
+  await startDatabase();
 });
 
 after(async () => {
   setGoogleVerifierForTest(null);
-  await mongoose.disconnect();
-  if (mongoServer) await mongoServer.stop();
+  await stopDatabase();
 });
 
 beforeEach(async () => {
   setGoogleVerifierForTest(null);
-  await User.deleteMany({});
+  await resetDatabase();
 });
 
 describe('Auth Google OAuth & Reconnaissance Faciale (Biométrie)', () => {
@@ -51,7 +44,7 @@ describe('Auth Google OAuth & Reconnaissance Faciale (Biométrie)', () => {
     assert.equal(first.body.user.email, 'sarah.google@test.tn');
 
     // Simule un utilisateur promu PARAMEDIC qui se reconnecte via Google.
-    await User.updateOne({ email: 'sarah.google@test.tn' }, { $set: { role: 'PARAMEDIC' } });
+    await User.update({ role: 'PARAMEDIC' }, { where: { email: 'sarah.google@test.tn' } });
     const second = await request(app)
       .post('/api/auth/google')
       .send({ idToken: 'valid-google-id-token' });

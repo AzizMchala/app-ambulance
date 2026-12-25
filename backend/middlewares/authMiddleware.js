@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { isRecordId } = require('../utils/ids');
 
 function sendAuthError(res, req, status, code, message) {
   return res.status(status).json({
@@ -27,7 +28,7 @@ exports.requireAuth = async (req, res, next) => {
     }
 
     const payload = jwt.verify(token, secret, { algorithms: ['HS256'] });
-    const user = await User.findById(payload.sub);
+    const user = isRecordId(payload.sub) ? await User.findByPk(payload.sub) : null;
     if (!user || !user.isActive) {
       return sendAuthError(res, req, 401, 'UNAUTHENTICATED', 'Session invalide ou compte inactif.');
     }
@@ -54,7 +55,7 @@ exports.optionalAuth = async (req, res, next) => {
       return next();
     }
     const payload = jwt.verify(token, secret, { algorithms: ['HS256'] });
-    const user = await User.findById(payload.sub);
+    const user = isRecordId(payload.sub) ? await User.findByPk(payload.sub) : null;
     if (user && user.isActive) {
       req.user = user;
     }

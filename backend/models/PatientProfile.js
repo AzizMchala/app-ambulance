@@ -1,58 +1,26 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/database');
+const { text, id } = require('./fields');
 
 const GENDERS = ['FEMALE', 'MALE', 'OTHER'];
 const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
-const patientProfileSchema = new mongoose.Schema(
+const PatientProfile = sequelize.define(
+  'PatientProfile',
   {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true,
-      unique: true
-    },
-    dateOfBirth: {
-      type: Date,
-      default: null
-    },
-    gender: {
-      type: String,
-      enum: [...GENDERS, null],
-      default: null
-    },
-    address: {
-      type: String,
-      default: null,
-      trim: true,
-      maxlength: 255
-    },
-    city: {
-      type: String,
-      default: null,
-      trim: true,
-      maxlength: 80
-    },
-    bloodType: {
-      type: String,
-      enum: [...BLOOD_TYPES, null],
-      default: null
-    },
-    allergies: {
-      type: String,
-      default: null,
-      trim: true,
-      maxlength: 500
-    },
-    medicalNotes: {
-      type: String,
-      default: null,
-      trim: true,
-      maxlength: 1000
-    }
+    id,
+    userId: { type: DataTypes.BIGINT, allowNull: false, unique: true },
+    dateOfBirth: DataTypes.DATEONLY,
+    gender: { type: DataTypes.STRING(10), validate: { isIn: [GENDERS] } },
+    address: text('address', 255),
+    city: text('city', 80),
+    bloodType: { type: DataTypes.STRING(3), validate: { isIn: [BLOOD_TYPES] } },
+    allergies: text('allergies', 500),
+    medicalNotes: text('medicalNotes', 1000)
   },
-  { timestamps: true }
+  { tableName: 'patient_profiles' }
 );
 
-module.exports = mongoose.model('PatientProfile', patientProfileSchema);
+module.exports = PatientProfile;
 module.exports.GENDERS = GENDERS;
 module.exports.BLOOD_TYPES = BLOOD_TYPES;

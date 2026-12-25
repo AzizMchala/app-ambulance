@@ -1,30 +1,23 @@
 const { describe, it, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
-const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 
-process.env.NODE_ENV = 'test';
-process.env.JWT_SECRET = 'test-only-secret-key-min-32-characters-long-2026';
+const { startDatabase, resetDatabase, stopDatabase } = require('./helpers/database');
 
 const app = require('../app');
 const User = require('../models/User');
 const MedicationReminder = require('../models/MedicationReminder');
 
-let mongoServer;
-
 before(async () => {
-  mongoServer = await MongoMemoryServer.create();
-  await mongoose.connect(mongoServer.getUri());
+  await startDatabase();
 });
 
 after(async () => {
-  await mongoose.disconnect();
-  if (mongoServer) await mongoServer.stop();
+  await stopDatabase();
 });
 
 beforeEach(async () => {
-  await Promise.all([User.deleteMany({}), MedicationReminder.deleteMany({})]);
+  await resetDatabase();
 });
 
 async function registerPatient(email = 'patient@test.tn') {
@@ -92,7 +85,7 @@ describe('Module E5 — Rappels de médicaments', () => {
     const badFrequency = await call(token, 'post', '', { ...doliprane, frequency: 'MONTHLY' });
     assert.equal(badFrequency.status, 400);
     assert.ok(badFrequency.body.fields.frequency);
-    assert.equal(await MedicationReminder.countDocuments(), 0);
+    assert.equal(await MedicationReminder.count(), 0);
   });
 
   it('enregistre certains jours de la semaine, triés et sans doublon', async () => {
@@ -138,7 +131,7 @@ describe('Module E5 — Rappels de médicaments', () => {
       assert.equal(res.status, 400, JSON.stringify(body));
       assert.deepEqual(Object.keys(res.body.fields), [field], JSON.stringify(body));
     }
-    assert.equal(await MedicationReminder.countDocuments(), 0);
+    assert.equal(await MedicationReminder.count(), 0);
 
     // 365 jours exactement, et un jour choisi qui tombe pendant le traitement : acceptés.
     await createReminder(token, { startDate: '2030-01-01', endDate: '2030-12-31' });
@@ -198,7 +191,7 @@ describe('Module E5 — Rappels de médicaments', () => {
       assert.equal(res.body.code, 'FORBIDDEN');
     }
 
-    const stored = await MedicationReminder.findById(id);
+    const stored = await MedicationReminder.findByPk(id);
     assert.equal(stored.medicationName, 'Doliprane');
     assert.equal(stored.lastTakenAt, null);
     assert.equal(stored.snoozedUntil, null);
@@ -206,16 +199,16 @@ describe('Module E5 — Rappels de médicaments', () => {
 
   it('ignore un userId envoyé par le client', async () => {
     const token = await registerPatient('owner@test.tn');
-    const { id } = await createReminder(token, { userId: String(new mongoose.Types.ObjectId()) });
-    const owner = await User.findOne({ email: 'owner@test.tn' });
-    assert.equal(String((await MedicationReminder.findById(id)).userId), String(owner._id));
+    const { id } = await createReminder(token, { userId: '999999' });
+    const owner = await User.findOne({ where: { email: 'owner@test.tn' } });
+    assert.equal(String((await MedicationReminder.findByPk(id)).userId), String(owner.id));
   });
 
   it('refuse un visiteur sans jeton (401) et un PARAMEDIC (403)', async () => {
     assert.equal((await request(app).get('/api/reminders')).status, 401);
 
     const token = await registerPatient('ambulancier@test.tn');
-    await User.updateOne({ email: 'ambulancier@test.tn' }, { role: 'PARAMEDIC' });
+    await User.update({ role: 'PARAMEDIC' }, { where: { email: 'ambulancier@test.tn' } });
     const list = await call(token, 'get');
     assert.equal(list.status, 403);
     assert.equal(list.body.code, 'FORBIDDEN');

@@ -1,8 +1,13 @@
-const mongoose = require('mongoose');
+const { sequelize } = require('../config/database');
 const MedicationReminder = require('../models/MedicationReminder');
 const { ApiError } = require('../middlewares/errorHandler');
+const { isRecordId } = require('../utils/ids');
 
-const { FREQUENCIES, TIME_RE, DATE_RE } = MedicationReminder;
+const { FREQUENCIES, TIME_RE, DATE_RE, MedicationIntake } = MedicationReminder;
+const WITH_HISTORY = {
+  include: [{ model: MedicationIntake, as: 'takenHistory' }]
+};
+const BY_INTAKE = [{ model: MedicationIntake, as: 'takenHistory' }, 'takenAt', 'ASC'];
 const SNOOZE_MINUTES = 10;
 const MAX_TREATMENT_DAYS = 365;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -17,7 +22,7 @@ function toIso(date) {
 
 function formatReminder(reminder) {
   return {
-    id: String(reminder._id),
+    id: String(reminder.id),
     medicationName: reminder.medicationName,
     dosage: reminder.dosage,
     scheduleTime: reminder.scheduleTime,
@@ -30,7 +35,7 @@ function formatReminder(reminder) {
     snoozeGestureEnabled: reminder.snoozeGestureEnabled,
     snoozedUntil: toIso(reminder.snoozedUntil),
     lastTakenAt: toIso(reminder.lastTakenAt),
-    takenHistory: reminder.takenHistory.map((entry) => ({
+    takenHistory: (reminder.takenHistory ?? []).map((entry) => ({
       takenAt: toIso(entry.takenAt),
       note: entry.note || ''
     })),
@@ -141,8 +146,8 @@ function validateReminderBody(body) {
 }
 
 async function findOwnedReminder(userId, reminderId) {
-  const reminder = mongoose.Types.ObjectId.isValid(reminderId)
-    ? await MedicationReminder.findById(reminderId)
+  const reminder = isRecordId(reminderId)
+    ? await MedicationReminder.findByPk(reminderId, { ...WITH_HISTORY, order: [BY_INTAKE] })
     : null;
   if (!reminder) {
     throw ApiError.notFound('REMINDER_NOT_FOUND', 'Rappel introuvable.');
@@ -155,8 +160,11 @@ async function findOwnedReminder(userId, reminderId) {
 
 exports.listReminders = async (req, res, next) => {
   try {
-    const items = await MedicationReminder.find({ userId: req.user._id })
-      .sort({ scheduleTime: 1, createdAt: 1, _id: 1 });
+    const items = await MedicationReminder.findAll({
+      where: { userId: req.user.id },
+      ...WITH_HISTORY,
+      order: [['scheduleTime', 'ASC'], ['createdAt', 'ASC'], ['id', 'ASC'], BY_INTAKE]
+    });
     return res.status(200).json(items.map(formatReminder));
   } catch (error) {
     return next(error);
@@ -170,7 +178,7 @@ exports.createReminder = async (req, res, next) => {
     if (data.endDate && parseDay(data.endDate).getTime() < Date.now() - 2 * DAY_MS) {
       throw ApiError.validation({ endDate: 'Ce traitement est déjà terminé.' });
     }
-    const created = await MedicationReminder.create({ ...data, userId: req.user._id });
+    const created = await MedicationReminder.create({ ...data, userId: req.user.id });
     return res.status(201).json(formatReminder(created));
   } catch (error) {
     return next(error);
@@ -179,7 +187,7 @@ exports.createReminder = async (req, res, next) => {
 
 exports.updateReminder = async (req, res, next) => {
   try {
-    const reminder = await findOwnedReminder(req.user._id, req.params.id);
+    const reminder = await findOwnedReminder(req.user.id, req.params.id);
     const data = validateReminderBody(req.body || {});
 
     // Un report en cours n'a plus de sens si l'horaire change ou si le rappel est mis en pause.
@@ -203,8 +211,8 @@ exports.updateReminder = async (req, res, next) => {
 
 exports.deleteReminder = async (req, res, next) => {
   try {
-    const reminder = await findOwnedReminder(req.user._id, req.params.id);
-    await reminder.deleteOne();
+    const reminder = await findOwnedReminder(req.user.id, req.params.id);
+    await reminder.destroy();
     return res.status(204).send();
   } catch (error) {
     return next(error);
@@ -214,17 +222,18 @@ exports.deleteReminder = async (req, res, next) => {
 /** Seule route qui enregistre une prise : elle répond à une action manuelle du patient. */
 exports.confirmIntake = async (req, res, next) => {
   try {
-    const reminder = await findOwnedReminder(req.user._id, req.params.id);
+    const reminder = await findOwnedReminder(req.user.id, req.params.id);
     const note = cleanText(req.body?.note);
     if (note.length > 200) {
       throw ApiError.validation({ note: 'La note ne peut pas dépasser 200 caractères.' });
     }
 
     const takenAt = new Date();
-    reminder.lastTakenAt = takenAt;
-    reminder.takenHistory.push({ takenAt, note });
-    reminder.snoozedUntil = null;
-    await reminder.save();
+    await sequelize.transaction(async (transaction) => {
+      const intake = await MedicationIntake.create({ reminderId: reminder.id, takenAt, note }, { transaction });
+      await reminder.update({ lastTakenAt: takenAt, snoozedUntil: null }, { transaction });
+      reminder.takenHistory.push(intake);
+    });
     return res.status(200).json(formatReminder(reminder));
   } catch (error) {
     return next(error);
@@ -234,7 +243,7 @@ exports.confirmIntake = async (req, res, next) => {
 /** Report de 10 minutes : ne touche jamais à lastTakenAt ni à takenHistory. */
 exports.snoozeReminder = async (req, res, next) => {
   try {
-    const reminder = await findOwnedReminder(req.user._id, req.params.id);
+    const reminder = await findOwnedReminder(req.user.id, req.params.id);
     if (!reminder.isActive) {
       throw ApiError.conflict('REMINDER_PAUSED', 'Ce rappel est en pause.');
     }

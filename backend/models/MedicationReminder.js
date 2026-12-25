@@ -1,100 +1,51 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/database');
+const { text, id } = require('./fields');
 
 const FREQUENCIES = ['DAILY', 'WEEKLY'];
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-const takenEntrySchema = new mongoose.Schema(
+const MedicationReminder = sequelize.define(
+  'MedicationReminder',
   {
-    takenAt: { type: Date, required: true },
-    note: { type: String, default: '', trim: true, maxlength: 200 }
-  },
-  { _id: false }
-);
-
-const medicationReminderSchema = new mongoose.Schema(
-  {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true,
-      index: true
-    },
-    medicationName: {
-      type: String,
-      required: true,
-      trim: true,
-      minlength: 2,
-      maxlength: 120
-    },
-    dosage: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: 60
-    },
+    id,
+    userId: { type: DataTypes.BIGINT, allowNull: false },
+    medicationName: text('medicationName', 120, { allowNull: false, validate: { len: [2, 120] } }),
+    dosage: text('dosage', 60, { allowNull: false }),
     // Heure locale du téléphone, une seule heure par rappel.
-    scheduleTime: {
-      type: String,
-      required: true,
-      match: TIME_RE
-    },
+    scheduleTime: { type: DataTypes.CHAR(5), allowNull: false, validate: { is: TIME_RE } },
     // DAILY = tous les jours, WEEKLY = seulement les jours listés dans daysOfWeek.
-    frequency: {
-      type: String,
-      enum: FREQUENCIES,
-      default: 'DAILY',
-      required: true
-    },
+    frequency: { type: DataTypes.STRING(10), allowNull: false, defaultValue: 'DAILY', validate: { isIn: [FREQUENCIES] } },
     // 1 = lundi ... 7 = dimanche (vide pour DAILY).
-    daysOfWeek: {
-      type: [Number],
-      default: []
-    },
+    daysOfWeek: { type: DataTypes.ARRAY(DataTypes.INTEGER), allowNull: false, defaultValue: [] },
     // Jours locaux AAAA-MM-JJ, dernier jour inclus. Les deux à null = traitement continu.
-    startDate: {
-      type: String,
-      default: null,
-      match: DATE_RE
-    },
-    endDate: {
-      type: String,
-      default: null,
-      match: DATE_RE
-    },
-    instructions: {
-      type: String,
-      default: null,
-      trim: true,
-      maxlength: 300
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
-      required: true
-    },
-    snoozeGestureEnabled: {
-      type: Boolean,
-      default: true,
-      required: true
-    },
-    snoozedUntil: {
-      type: Date,
-      default: null
-    },
-    lastTakenAt: {
-      type: Date,
-      default: null
-    },
-    takenHistory: {
-      type: [takenEntrySchema],
-      default: []
-    }
+    startDate: DataTypes.DATEONLY,
+    endDate: DataTypes.DATEONLY,
+    instructions: text('instructions', 300),
+    isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    snoozeGestureEnabled: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    snoozedUntil: DataTypes.DATE,
+    lastTakenAt: DataTypes.DATE
   },
-  { timestamps: true }
+  { tableName: 'medication_reminders' }
 );
 
-module.exports = mongoose.model('MedicationReminder', medicationReminderSchema);
+const MedicationIntake = sequelize.define(
+  'MedicationIntake',
+  {
+    id,
+    reminderId: { type: DataTypes.BIGINT, allowNull: false },
+    takenAt: { type: DataTypes.DATE, allowNull: false },
+    note: text('note', 200, { allowNull: false, defaultValue: '' })
+  },
+  { tableName: 'medication_intakes', timestamps: false }
+);
+
+MedicationReminder.hasMany(MedicationIntake, { as: 'takenHistory', foreignKey: 'reminderId' });
+
+module.exports = MedicationReminder;
+module.exports.MedicationIntake = MedicationIntake;
 module.exports.FREQUENCIES = FREQUENCIES;
 module.exports.TIME_RE = TIME_RE;
 module.exports.DATE_RE = DATE_RE;

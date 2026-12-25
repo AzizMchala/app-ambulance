@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { Op } = require('sequelize');
 const User = require('../models/User');
 const { ApiError } = require('../middlewares/errorHandler');
 
@@ -13,7 +14,7 @@ function normalizeNullable(value) {
 
 function formatStaff(user) {
   return {
-    id: String(user._id),
+    id: String(user.id),
     fullName: user.fullName,
     email: user.email,
     phone: user.phone ?? null,
@@ -25,7 +26,10 @@ function formatStaff(user) {
 
 exports.listStaff = async (req, res, next) => {
   try {
-    const staff = await User.find({ role: { $in: STAFF_ROLES } }).sort({ createdAt: -1 });
+    const staff = await User.findAll({
+      where: { role: STAFF_ROLES, email: { [Op.notLike]: '%@fleet.invalid' } },
+      order: [['createdAt', 'DESC'], ['id', 'DESC']]
+    });
     return res.status(200).json(staff.map(formatStaff));
   } catch (error) {
     return next(error);
@@ -65,7 +69,7 @@ exports.createStaff = async (req, res, next) => {
       throw ApiError.validation(fields);
     }
 
-    const exists = await User.exists({ email: cleanEmail });
+    const exists = await User.count({ where: { email: cleanEmail } });
     if (exists) {
       throw ApiError.conflict('EMAIL_TAKEN', 'Cette adresse e-mail est déjà utilisée.');
     }
@@ -93,7 +97,7 @@ exports.updateStaffStatus = async (req, res, next) => {
       throw ApiError.validation({ isActive: 'Le statut actif doit être un booléen.' });
     }
 
-    const staff = await User.findOne({ _id: req.params.id, role: { $in: STAFF_ROLES } });
+    const staff = await User.findOne({ where: { id: req.params.id, role: STAFF_ROLES } });
     if (!staff) {
       throw ApiError.notFound('STAFF_NOT_FOUND', 'Compte employé introuvable.');
     }

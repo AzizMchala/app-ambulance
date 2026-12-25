@@ -1,3 +1,5 @@
+const { ConnectionError } = require('sequelize');
+
 class ApiError extends Error {
   constructor(status, code, message, { fields = {}, details = {} } = {}) {
     super(message);
@@ -19,9 +21,21 @@ class ApiError extends Error {
     return new ApiError(403, code, message);
   }
 
-  static conflict(code, message) {
-    return new ApiError(409, code, message);
+  static conflict(code, message, details = {}) {
+    return new ApiError(409, code, message, { details });
   }
+}
+
+function send(req, res, status, code, message, fields = {}, details = {}) {
+  return res.status(status).json({
+    status,
+    code,
+    message,
+    path: req.originalUrl,
+    timestamp: new Date().toISOString(),
+    fields,
+    details
+  });
 }
 
 function errorHandler(err, req, res, next) {
@@ -30,91 +44,43 @@ function errorHandler(err, req, res, next) {
   }
 
   if (err instanceof ApiError) {
-    return res.status(err.status).json({
-      status: err.status,
-      code: err.code,
-      message: err.message,
-      path: req.originalUrl,
-      timestamp: new Date().toISOString(),
-      fields: err.fields || {},
-      details: err.details || {}
-    });
+    return send(req, res, err.status, err.code, err.message, err.fields || {}, err.details || {});
   }
 
-  if (err.name === 'ValidationError') {
+  if (err.name === 'SequelizeValidationError') {
     const fields = {};
-    for (const [key, val] of Object.entries(err.errors || {})) {
-      fields[key] = val.message;
+    for (const item of err.errors || []) {
+      fields[item.path] = item.message;
     }
-    return res.status(400).json({
-      status: 400,
-      code: 'VALIDATION_FAILED',
-      message: 'Certaines informations sont invalides.',
-      path: req.originalUrl,
-      timestamp: new Date().toISOString(),
-      fields,
-      details: {}
-    });
+    return send(req, res, 400, 'VALIDATION_FAILED', 'Certaines informations sont invalides.', fields);
   }
 
-  if (err.name === 'CastError') {
-    return res.status(400).json({
-      status: 400,
-      code: 'INVALID_PARAMETER',
-      message: 'Identifiant ou paramètre invalide.',
-      path: req.originalUrl,
-      timestamp: new Date().toISOString(),
-      fields: {},
-      details: {}
-    });
+  // Codes PostgreSQL : https://www.postgresql.org/docs/current/errcodes-appendix.html
+  const sqlState = err.original?.code;
+  if (['22P02', '22003', '22007', '22008'].includes(sqlState)) {
+    return send(req, res, 400, 'INVALID_PARAMETER', 'Identifiant ou paramètre invalide.');
   }
-
-  if (err.code === 11000) {
-    return res.status(409).json({
-      status: 409,
-      code: 'CONFLICT',
-      message: 'Conflit de données lors de l\'enregistrement.',
-      path: req.originalUrl,
-      timestamp: new Date().toISOString(),
-      fields: {},
-      details: {}
-    });
+  if (['23505', '23503', '40001', '40P01'].includes(sqlState)) {
+    return send(req, res, 409, 'CONFLICT', 'Conflit de données lors de l\'enregistrement.');
+  }
+  if (['23502', '23514', '22001'].includes(sqlState)) {
+    return send(req, res, 400, 'VALIDATION_FAILED', 'Certaines informations sont invalides.');
+  }
+  if (err instanceof ConnectionError) {
+    console.error('Base de données injoignable :', err.message);
+    return send(req, res, 503, 'SERVICE_UNAVAILABLE', 'Service momentanément indisponible. Réessayez.');
   }
 
   if (err.name === 'MulterError' || err.code === 'INVALID_FILE_TYPE') {
-    return res.status(400).json({
-      status: 400,
-      code: err.code || 'UPLOAD_ERROR',
-      message: err.message || 'Erreur lors du téléversement du fichier.',
-      path: req.originalUrl,
-      timestamp: new Date().toISOString(),
-      fields: {},
-      details: {}
-    });
+    return send(req, res, 400, err.code || 'UPLOAD_ERROR', err.message || 'Erreur lors du téléversement du fichier.');
   }
 
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
-    return res.status(400).json({
-      status: 400,
-      code: 'MALFORMED_REQUEST',
-      message: 'Corps de requête JSON illisible.',
-      path: req.originalUrl,
-      timestamp: new Date().toISOString(),
-      fields: {},
-      details: {}
-    });
+    return send(req, res, 400, 'MALFORMED_REQUEST', 'Corps de requête JSON illisible.');
   }
 
   console.error(`Erreur inattendue sur ${req.originalUrl} :`, err.message);
-  return res.status(500).json({
-    status: 500,
-    code: 'INTERNAL_ERROR',
-    message: 'Erreur interne du serveur.',
-    path: req.originalUrl,
-    timestamp: new Date().toISOString(),
-    fields: {},
-    details: {}
-  });
+  return send(req, res, 500, 'INTERNAL_ERROR', 'Erreur interne du serveur.');
 }
 
 module.exports = { ApiError, errorHandler };

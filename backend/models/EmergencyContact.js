@@ -1,53 +1,19 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/database');
+const { text, id } = require('./fields');
 
-const emergencyContactSchema = new mongoose.Schema(
+// L'unicité du contact principal est garantie par l'index uq_emergency_contacts_primary.
+const EmergencyContact = sequelize.define(
+  'EmergencyContact',
   {
-    patientId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
-    },
-    fullName: {
-      type: String,
-      required: true,
-      trim: true,
-      minlength: 2,
-      maxlength: 120
-    },
-    relationship: {
-      type: String,
-      default: null,
-      trim: true,
-      maxlength: 40
-    },
-    phone: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: 30
-    },
-    isPrimary: {
-      type: Boolean,
-      default: false,
-      required: true
-    }
+    id,
+    patientId: { type: DataTypes.BIGINT, allowNull: false },
+    fullName: text('fullName', 120, { allowNull: false, validate: { len: [2, 120] } }),
+    relationship: text('relationship', 40),
+    phone: text('phone', 30, { allowNull: false }),
+    isPrimary: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false }
   },
-  { timestamps: true }
+  { tableName: 'emergency_contacts' }
 );
 
-// Index de tri par patient + unicité d'un seul contact principal par patient côté MongoDB
-emergencyContactSchema.index(
-  { patientId: 1, isPrimary: -1, createdAt: 1 },
-  { name: 'ix_emergency_contacts_patient' }
-);
-
-emergencyContactSchema.index(
-  { patientId: 1 },
-  {
-    name: 'uq_emergency_contacts_primary',
-    unique: true,
-    partialFilterExpression: { isPrimary: true }
-  }
-);
-
-module.exports = mongoose.model('EmergencyContact', emergencyContactSchema);
+module.exports = EmergencyContact;

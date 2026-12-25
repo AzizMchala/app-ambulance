@@ -1,78 +1,35 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/database');
+const { text, id } = require('./fields');
 
 const ROLES = ['PATIENT', 'RESPONDER', 'PARAMEDIC', 'ADMIN'];
 
-const userSchema = new mongoose.Schema(
+const User = sequelize.define(
+  'User',
   {
-    fullName: {
-      type: String,
-      required: true,
-      trim: true,
-      minlength: 2,
-      maxlength: 120
-    },
+    id,
+    fullName: text('fullName', 120, { allowNull: false, validate: { len: [2, 120] } }),
     email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-      maxlength: 190
+      type: DataTypes.STRING(190),
+      allowNull: false,
+      set(value) {
+        this.setDataValue('email', typeof value === 'string' ? value.trim().toLowerCase() : value);
+      }
     },
-    phone: {
-      type: String,
-      default: null,
-      trim: true,
-      maxlength: 30
-    },
-    passwordHash: {
-      type: String,
-      default: null
-    },
-    authProvider: {
-      type: String,
-      enum: ['LOCAL', 'GOOGLE'],
-      default: 'LOCAL',
-      required: true
-    },
-    googleId: {
-      type: String,
-      default: null
-    },
-    biometricTokenHash: {
-      type: String,
-      default: null
-    },
-    resetCodeHash: {
-      type: String,
-      default: null
-    },
-    resetCodeExpiresAt: {
-      type: Date,
-      default: null
-    },
-    resetCodeAttempts: {
-      type: Number,
-      default: 0
-    },
-    role: {
-      type: String,
-      enum: ROLES,
-      default: 'PATIENT',
-      required: true
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
-      required: true
-    },
-    avatarUrl: {
-      type: String,
-      default: null
-    }
+    phone: text('phone', 30),
+    passwordHash: DataTypes.STRING(100),
+    authProvider: { type: DataTypes.STRING(10), allowNull: false, defaultValue: 'LOCAL', validate: { isIn: [['LOCAL', 'GOOGLE']] } },
+    googleId: DataTypes.STRING(64),
+    biometricTokenHash: DataTypes.STRING(64),
+    resetCodeHash: DataTypes.STRING(64),
+    resetCodeExpiresAt: DataTypes.DATE,
+    resetCodeAttempts: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+    role: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PATIENT', validate: { isIn: [ROLES] } },
+    isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    avatarUrl: DataTypes.STRING(500)
   },
-  { timestamps: true }
+  { tableName: 'users' }
 );
 
-module.exports = mongoose.model('User', userSchema);
+module.exports = User;
 module.exports.ROLES = ROLES;

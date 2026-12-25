@@ -11,6 +11,7 @@ const triageRoutes = require('./routes/triageRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const ambulanceRoutes = require('./routes/ambulanceRoutes');
 const missionRoutes = require('./routes/missionRoutes');
+const reminderRoutes = require('./routes/reminderRoutes');
 const { errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
@@ -39,6 +40,7 @@ app.use('/api/triage', triageRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/ambulances', ambulanceRoutes);
 app.use('/api/missions', missionRoutes);
+app.use('/api/reminders', reminderRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
