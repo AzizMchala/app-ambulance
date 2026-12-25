@@ -1,7 +1,6 @@
 import 'vehicle_log.dart';
 import 'package:flutter/material.dart';
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_icons.dart';
+import '../../core/theme/app_colors.dart';
 import 'coverage.dart';
 import 'fleet_visuals.dart';
 import 'ambulance_image.dart';
@@ -515,8 +514,8 @@ class _DashboardState extends State<FleetDashboard> {
                       if (widget.data['admin'] == true)
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xff94f4da),
-                            foregroundColor: const Color(0xff103044),
+                            backgroundColor: const Color(0xffef533b),
+                            foregroundColor: const Color(0xffffffff),
                           ),
                           onPressed: widget.add,
                           icon: const Icon(Icons.add),
@@ -594,7 +593,7 @@ class _DashboardState extends State<FleetDashboard> {
                 metric(
                   'Disponibles',
                   '$available',
-                  PhosphorIconsLight.ambulance,
+                  Icons.airport_shuttle_outlined,
                   fleet.isEmpty ? 0 : available / fleet.length,
                   c.success,
                 ),

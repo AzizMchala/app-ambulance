@@ -12,9 +12,12 @@ abstract class HospitalJson {
       name: json['name']! as String,
       address: json['address']! as String,
       city: json['city']! as String,
-      phone: json['phone']! as String,
+      phone: json['phone'] as String?,
       department: json['department']! as String,
       availableDays: days,
+      workingHoursStart: json['workingHoursStart'] as String? ?? '08:00',
+      workingHoursEnd: json['workingHoursEnd'] as String? ?? '17:00',
+      slotDurationMinutes: (json['slotDurationMinutes'] as num?)?.toInt() ?? 30,
     );
   }
 

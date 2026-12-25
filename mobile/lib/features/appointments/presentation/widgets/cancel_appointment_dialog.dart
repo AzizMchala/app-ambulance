@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_tokens.dart';
-import '../../../../shared/widgets/app_button.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/app_button.dart';
 
 class CancelAppointmentDialog extends StatelessWidget {
   const CancelAppointmentDialog({

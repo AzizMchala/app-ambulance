@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../domain/entities/appointment.dart';
 import '../../domain/entities/appointment_draft.dart';
 import '../appointments_paths.dart';
@@ -163,14 +163,7 @@ class _AppointmentModificationRequestScreenState
               );
 
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Demande de modification soumise avec succès. L\'approbation de l\'hôpital est requise.',
-                ),
-                backgroundColor: Colors.orange,
-              ),
-            );
+            AppFeedback.toast(context, 'Demande de modification soumise avec succès. L\'approbation de l\'hôpital est requise.');
             context.pushReplacement(AppointmentsPaths.myModifications);
           }
         } catch (e) {

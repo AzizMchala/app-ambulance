@@ -59,12 +59,20 @@ class SosHoldCommandCenter extends ConsumerStatefulWidget {
     required this.primaryContact,
     required this.onAddPrimaryContact,
     this.holdDuration = const Duration(seconds: 5),
+    this.onTriggered,
+    this.alertSheetHeader,
   });
 
   final PatientProfile profile;
   final EmergencyContact? primaryContact;
   final VoidCallback onAddPrimaryContact;
   final Duration holdDuration;
+
+  /// Appelé une fois les 5 secondes atteintes, en plus du SMS et de la fiche d'alerte (module E2).
+  final VoidCallback? onTriggered;
+
+  /// Élément facultatif affiché sous le titre de la fiche d'alerte (module E2).
+  final Widget? alertSheetHeader;
 
   @override
   ConsumerState<SosHoldCommandCenter> createState() => _SosHoldCommandCenterState();
@@ -168,6 +176,7 @@ class _SosHoldCommandCenterState extends ConsumerState<SosHoldCommandCenter>
 
   Future<void> _onSosThresholdReached() async {
     unawaited(NajdHaptics.sosTriggered());
+    widget.onTriggered?.call();
     setState(() {
       _holding = false;
       _cancelledEarly = false;
@@ -191,6 +200,7 @@ class _SosHoldCommandCenterState extends ConsumerState<SosHoldCommandCenter>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) => _ActiveSosAlertSheet(
+        header: widget.alertSheetHeader,
         profile: widget.profile,
         primaryContact: contact,
         onSendSms: () => _openEmergencySms(),
@@ -796,6 +806,7 @@ class _QuickEmergencyTile extends StatelessWidget {
 
 class _ActiveSosAlertSheet extends StatelessWidget {
   const _ActiveSosAlertSheet({
+    this.header,
     required this.profile,
     required this.primaryContact,
     required this.onSendSms,
@@ -804,6 +815,7 @@ class _ActiveSosAlertSheet extends StatelessWidget {
     required this.onAddContact,
   });
 
+  final Widget? header;
   final PatientProfile profile;
   final EmergencyContact? primaryContact;
   final VoidCallback onSendSms;
@@ -883,6 +895,8 @@ class _ActiveSosAlertSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
+
+            if (header != null) ...[header!, const SizedBox(height: 14)],
 
             // Passeport médical visible pour les secours
             AppCard(

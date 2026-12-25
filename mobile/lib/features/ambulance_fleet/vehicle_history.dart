@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import '../../app/theme/app_colors.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/network/dio_provider.dart';
 import '../auth/presentation/session_controller.dart';
 import 'ambulance_image.dart';
@@ -412,7 +412,7 @@ class _VehicleHistoryState extends ConsumerState<VehicleHistory> {
                         Text(
                           v['plate_number'] as String,
                           style: const TextStyle(
-                            color: Color(0xff94f4da),
+                            color: Color(0xffef533b),
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.5,
                           ),

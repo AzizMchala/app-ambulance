@@ -92,3 +92,25 @@ AppFailure failureFromDio(DioException e) {
       );
   }
 }
+
+/// Erreurs de localisation. Jamais de coordonnées inventées : l'appelant propose une adresse manuelle.
+class LocationServiceDisabledFailure extends AppFailure {
+  const LocationServiceDisabledFailure();
+}
+
+class LocationPermissionFailure extends AppFailure {
+  const LocationPermissionFailure({required this.permanently});
+
+  /// Refus définitif : seul l'écran des réglages peut rendre l'accès.
+  final bool permanently;
+}
+
+class LocationTimeoutFailure extends AppFailure {
+  const LocationTimeoutFailure();
+}
+
+class LocationUnavailableFailure extends AppFailure {
+  const LocationUnavailableFailure([this.cause]);
+
+  final Object? cause;
+}

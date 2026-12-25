@@ -15,7 +15,7 @@ import 'dashboard.dart';
 import 'fleet_statistics.dart';
 import 'fleet_visuals.dart';
 import 'service_cards.dart';
-import '../../app/theme/app_colors.dart';
+import '../../core/theme/app_colors.dart';
 import 'regions.dart';
 
 final fleetRoutes = [
@@ -35,7 +35,10 @@ final fleetRoutes = [
 ];
 
 class FleetScreen extends ConsumerStatefulWidget {
-  const FleetScreen(this.page, this.id, {super.key});
+  const FleetScreen(this.page, this.id, {super.key, this.embedded = false});
+
+  /// `true` dans l'espace équipe, qui a déjà son en-tête et le menu du compte.
+  final bool embedded;
   final String page;
   final int? id;
   @override
@@ -214,6 +217,7 @@ class _FleetState extends ConsumerState<FleetScreen> {
     return Scaffold(
       floatingActionButton: const FleetHelp(),
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.embedded,
         title: Text(titles[widget.page] ?? 'Flotte'),
         actions: [
           if (car != null && car['qr_key'] is String)
@@ -237,7 +241,7 @@ class _FleetState extends ConsumerState<FleetScreen> {
             onPressed: async.isLoading ? null : () => ref.invalidate(fleetData),
             icon: const Icon(Icons.refresh),
           ),
-          const AccountMenuButton(),
+          if (!widget.embedded) const AccountMenuButton(),
         ],
       ),
       body: Center(
@@ -273,24 +277,6 @@ class _FleetState extends ConsumerState<FleetScreen> {
                         ? const LinearProgressIndicator()
                         : null,
                   ),
-                  if (!logSections.containsKey(widget.page) &&
-                      ![
-                        'list',
-                        'statistics',
-                        'vehicle',
-                        'slots',
-                        'availability',
-                        'equipment',
-                        'profiles',
-                        'missions',
-                        'mission',
-                      ].contains(widget.page)) ...[
-                    Text(
-                      'HÔPITAL X',
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                    const SizedBox(height: 10),
-                  ],
                   ...content(data),
                 ],
               ),
@@ -372,7 +358,7 @@ class _FleetState extends ConsumerState<FleetScreen> {
           data: data,
           open: open,
           add: () => vehicleForm(),
-          requests: () => context.go('/hospital'),
+          requests: () => context.go('/staff?tab=sos'),
         ),
       ];
     }
@@ -384,7 +370,7 @@ class _FleetState extends ConsumerState<FleetScreen> {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xff103e43),
+            color: const Color(0xff222222),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -424,7 +410,7 @@ class _FleetState extends ConsumerState<FleetScreen> {
             action(
               'Demandes',
               Icons.emergency_outlined,
-              () => context.go('/hospital'),
+              () => context.go('/staff?tab=sos'),
             ),
           if (!dispatch)
             action('Boussole', Icons.explore_outlined, () => open('compass')),
@@ -548,7 +534,7 @@ class _FleetState extends ConsumerState<FleetScreen> {
                 curve: Curves.easeOutCubic,
                 builder: (_, value, _) => LinearProgressIndicator(
                   value: value,
-                  color: const Color(0xff88ead1),
+                  color: const Color(0xffffc7b8),
                   backgroundColor: Colors.white24,
                   borderRadius: BorderRadius.circular(8),
                   minHeight: 6,
@@ -1267,7 +1253,7 @@ class _FleetState extends ConsumerState<FleetScreen> {
               Text(
                 'SUIVI DE MISSION',
                 style: const TextStyle(
-                  color: Color(0xff96f3da),
+                  color: Color(0xffffc7b8),
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -1312,7 +1298,12 @@ class _FleetState extends ConsumerState<FleetScreen> {
               null,
             ),
         if (m['address'] != null) Text(m['address'] as String),
-        if (m['latitude'] != null) Text('${m['latitude']}, ${m['longitude']}'),
+        if (m['active_flag'] != null && m['latitude'] != null)
+          FilledButton.icon(
+            onPressed: () => context.push('/crew/map/${m['id']}'),
+            icon: const Icon(Icons.near_me_rounded),
+            label: const Text('Ouvrir la carte vers le patient'),
+          ),
         if (dispatch)
           action(
             'Détails du SOS',
@@ -1324,7 +1315,7 @@ class _FleetState extends ConsumerState<FleetScreen> {
             ListTile(
               leading: Icon(
                 i <= index ? Icons.check_circle : Icons.circle_outlined,
-                color: i <= index ? Colors.teal : null,
+                color: i <= index ? context.colors.success : context.colors.inkMuted,
               ),
               title: Text(states[s]!),
             ),
@@ -1555,7 +1546,7 @@ class _FleetState extends ConsumerState<FleetScreen> {
         if (!busy && writable && !repair) ...[
           FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xffa43c0c),
+              backgroundColor: const Color(0xff8a5a00),
               foregroundColor: Colors.white,
             ),
             onPressed: maintain,

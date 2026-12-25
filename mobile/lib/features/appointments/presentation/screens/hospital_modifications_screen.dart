@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/page_result.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../domain/entities/appointment_modification_request.dart';
 import '../controllers/hospital_modifications_controller.dart';
@@ -95,7 +94,7 @@ class HospitalModificationsScreen extends ConsumerWidget {
         child: Column(
           children: [
             IconBadge(
-              icon: PhosphorIconsLight.checkCircle,
+              icon: Icons.check_circle_outline_rounded,
               background: context.colors.successTint,
               foreground: context.colors.success,
               size: 56,
@@ -138,16 +137,9 @@ class HospitalModificationsScreen extends ConsumerWidget {
                         hospitalResponse: responseMessage,
                       );
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          approved
+                    AppFeedback.toast(context, approved
                               ? 'Demande approuvée. Le rendez-vous a été mis à jour.'
-                              : 'Demande refusée. Le rendez-vous d\'origine reste inchangé.',
-                        ),
-                        backgroundColor: approved ? Colors.green : Colors.orange,
-                      ),
-                    );
+                              : 'Demande refusée. Le rendez-vous d\'origine reste inchangé.');
                   }
                 },
               );

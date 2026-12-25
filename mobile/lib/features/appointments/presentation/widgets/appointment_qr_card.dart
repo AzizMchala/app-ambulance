@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/widgets/app_card.dart';
+import '../../../../core/theme/app_card.dart';
 import '../../domain/entities/appointment.dart';
 import '../../domain/entities/appointment_status.dart';
 

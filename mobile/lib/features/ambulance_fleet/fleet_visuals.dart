@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'ambulance_image.dart';
 import 'repository.dart';
 import 'coverage.dart';
-import '../../app/theme/app_colors.dart';
+import '../../core/theme/app_colors.dart';
 
 Duration motion(BuildContext context, int ms) =>
     Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : ms);
@@ -76,7 +76,7 @@ class _FleetBannerState extends State<FleetBanner>
               end: Alignment.bottomRight,
             )
           : const LinearGradient(
-              colors: [Color(0xff102944), Color(0xff115966)],
+              colors: [Color(0xff222222), Color(0xff5a322a)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -162,10 +162,10 @@ class _Pulse extends CustomPainter {
                 Color(0x30ff9284),
               ]
             : const [
-                Color(0x0054efce),
-                Color(0x9079f9dc),
-                Color(0x6054efce),
-                Color(0x2054efce),
+                Color(0x00ffb3a2),
+                Color(0x90ffc7b8),
+                Color(0x60ffb3a2),
+                Color(0x20ffb3a2),
               ],
         stops: const [0, .26, .68, 1],
       ).createShader(Rect.fromLTWH(0, -amplitude, width, 2 * amplitude));
@@ -181,15 +181,15 @@ class _Pulse extends CustomPainter {
 Widget hospitalLabel() => const Row(
   mainAxisSize: MainAxisSize.min,
   children: [
-    Icon(Icons.local_hospital_outlined, size: 16, color: Color(0xff91eddc)),
+    Icon(Icons.local_hospital_outlined, size: 16, color: Color(0xffffc7b8)),
     SizedBox(width: 6),
     Text(
-      'HÔPITAL X',
+      'ESPACE HÔPITAL',
       style: TextStyle(
         fontSize: 11,
         letterSpacing: 1.6,
         fontWeight: FontWeight.bold,
-        color: Color(0xff91eddc),
+        color: Color(0xffffc7b8),
       ),
     ),
   ],
@@ -241,7 +241,7 @@ class VehicleBanner extends StatelessWidget {
               SizedBox(width: 7),
               Flexible(
                 child: Text(
-                  'ATELIER  ·  HÔPITAL X',
+                  'ATELIER',
                   style: TextStyle(
                     color: Color(0xffffdb9b),
                     fontWeight: FontWeight.bold,
@@ -283,7 +283,7 @@ class VehicleBanner extends StatelessWidget {
                   color: offline
                       ? const Color(0xffffd5cf)
                       : assigned
-                      ? const Color(0xffcde7ff)
+                      ? const Color(0xffffe4dc)
                       : ready(v)
                       ? const Color(0xffa6f3df)
                       : const Color(0xffffe5bf),
@@ -293,7 +293,7 @@ class VehicleBanner extends StatelessWidget {
                   status,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xff102944),
+                    color: Color(0xff222222),
                     fontWeight: FontWeight.bold,
                   ),
                 ),

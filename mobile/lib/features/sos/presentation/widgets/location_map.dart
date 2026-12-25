@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/services/map_tiles.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -43,7 +42,7 @@ class LocationMap extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(PhosphorIconsLight.mapTrifold, color: c.inkMuted, size: 28),
+            Icon(Icons.map_outlined, color: c.inkMuted, size: 28),
             const SizedBox(height: AppSpace.x2),
             Text(AppLocalizations.of(context).locationMapUnavailable, style: context.text.bodySmall),
           ],

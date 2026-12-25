@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/page_result.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../appointments/presentation/appointments_paths.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../domain/entities/app_notification.dart';
@@ -139,7 +138,7 @@ class _NotificationCenterScreenState extends ConsumerState<NotificationCenterScr
         child: Column(
           children: [
             IconBadge(
-              icon: PhosphorIconsLight.bellSlash,
+              icon: Icons.notifications_off_outlined,
               background: context.colors.surfaceSunken,
               foreground: context.colors.inkMuted,
               size: 56,

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/page_result.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../domain/entities/appointment.dart';
 import '../../domain/entities/appointment_filter_query.dart';

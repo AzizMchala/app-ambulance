@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/widgets.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/content_frame.dart';
-import '../../../../shared/widgets/state_views.dart';
+import '../../../../core/theme/app_button.dart';
+import '../../../../core/theme/app_card.dart';
+import '../../../../core/theme/content_frame.dart';
+import '../../../../core/theme/state_views.dart';
 import '../../domain/entities/appointment.dart';
 import '../../domain/entities/appointment_draft.dart';
 import '../controllers/appointment_detail_controller.dart';
@@ -142,12 +143,7 @@ class _AppointmentEditScreenState extends ConsumerState<AppointmentEditScreen> {
               .updateAppointment(widget.appointmentId, draft);
 
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Votre rendez-vous a été mis à jour.'),
-                backgroundColor: Colors.green,
-              ),
-            );
+            AppFeedback.toast(context, 'Votre rendez-vous a été mis à jour.');
             context.pop();
           }
         } catch (e) {

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
-import '../../../../shared/widgets/status_pill.dart';
+import '../../../../core/theme/status_pill.dart';
 
 enum ModificationStatus {
   pending('PENDING'),
@@ -32,9 +31,9 @@ enum ModificationStatus {
       };
 
   IconData get icon => switch (this) {
-        ModificationStatus.pending => PhosphorIconsLight.clock,
-        ModificationStatus.approved => PhosphorIconsLight.checkCircle,
-        ModificationStatus.rejected => PhosphorIconsLight.xCircle,
+        ModificationStatus.pending => Icons.schedule_rounded,
+        ModificationStatus.approved => Icons.check_circle_outline_rounded,
+        ModificationStatus.rejected => Icons.cancel_outlined,
       };
 
   bool get isPending => this == ModificationStatus.pending;

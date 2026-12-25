@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../domain/entities/hospital_sos.dart';
 import 'hospital_decision_style.dart';
 

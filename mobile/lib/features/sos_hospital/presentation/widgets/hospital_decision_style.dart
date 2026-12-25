@@ -1,8 +1,7 @@
-import 'package:flutter/widgets.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/app_button.dart';
+import '../../../../core/theme/app_button.dart';
 import '../../domain/entities/hospital_sos.dart';
 
 /// Traduction visuelle des décisions de l'hôpital.
@@ -22,10 +21,10 @@ extension HospitalDecisionStyle on HospitalDecision {
   };
 
   IconData get icon => switch (this) {
-    HospitalDecision.accept => PhosphorIconsLight.checkCircle,
-    HospitalDecision.reject => PhosphorIconsLight.xCircle,
-    HospitalDecision.start => PhosphorIconsLight.ambulance,
-    HospitalDecision.complete => PhosphorIconsLight.sealCheck,
+    HospitalDecision.accept => Icons.check_circle_outline_rounded,
+    HospitalDecision.reject => Icons.cancel_outlined,
+    HospitalDecision.start => Icons.airport_shuttle_outlined,
+    HospitalDecision.complete => Icons.verified_outlined,
   };
 
   /// Le bouton principal est à l'encre ; le refus est un bouton secondaire, jamais rouge vif

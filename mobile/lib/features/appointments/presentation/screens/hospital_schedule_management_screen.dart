@@ -1,300 +1,266 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/errors/app_failure.dart';
+import '../../../../core/errors/failure_messages.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/widgets/widgets.dart';
-import '../../../auth/presentation/account_menu.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/hospital.dart';
 import '../providers/appointment_providers.dart';
 
+/// Horaires de réception d'un établissement et fermetures ponctuelles.
 class HospitalScheduleManagementScreen extends ConsumerStatefulWidget {
   const HospitalScheduleManagementScreen({super.key, this.hospitalId});
 
   final int? hospitalId;
 
   @override
-  ConsumerState<HospitalScheduleManagementScreen> createState() =>
-      _HospitalScheduleManagementScreenState();
+  ConsumerState<HospitalScheduleManagementScreen> createState() => _HospitalScheduleManagementScreenState();
 }
 
-class _HospitalScheduleManagementScreenState
-    extends ConsumerState<HospitalScheduleManagementScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _HospitalScheduleManagementScreenState extends ConsumerState<HospitalScheduleManagementScreen> {
+  static const _days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  static const _durations = [15, 20, 30, 45, 60];
 
-  late TextEditingController _startCtrl;
-  late TextEditingController _endCtrl;
-  late TextEditingController _durationCtrl;
+  late int? _hospitalId = widget.hospitalId;
+  int? _loadedId;
+  String _start = '08:00';
+  String _end = '17:00';
+  int _duration = 30;
+  Set<int> _openDays = {};
 
-  DateTime _blockedDate = DateTime.now().add(const Duration(days: 1));
-  final _reasonCtrl = TextEditingController();
-  final _blockedSlotCtrl = TextEditingController();
-
-  bool _isSaving = false;
-  String? _statusMsg;
-
-  @override
-  void initState() {
-    super.initState();
-    _startCtrl = TextEditingController(text: '08:00');
-    _endCtrl = TextEditingController(text: '17:00');
-    _durationCtrl = TextEditingController(text: '30');
-  }
+  DateTime _closedDate = DateTime.now().add(const Duration(days: 1));
+  String? _closedSlot;
+  final _reason = TextEditingController();
+  bool _saving = false;
+  bool _blocking = false;
 
   @override
   void dispose() {
-    _startCtrl.dispose();
-    _endCtrl.dispose();
-    _durationCtrl.dispose();
-    _reasonCtrl.dispose();
-    _blockedSlotCtrl.dispose();
+    _reason.dispose();
     super.dispose();
   }
 
-  Future<void> _saveSchedule() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+  void _load(Hospital h) {
+    _loadedId = h.id;
+    _start = h.workingHoursStart;
+    _end = h.workingHoursEnd;
+    _duration = h.slotDurationMinutes;
+    _openDays = h.availableDays.toSet();
+    _closedSlot = null;
+  }
 
-    setState(() {
-      _isSaving = true;
-      _statusMsg = null;
-    });
+  static int _minutes(String time) => int.parse(time.substring(0, 2)) * 60 + int.parse(time.substring(3, 5));
 
+  static String _time(int minutes) =>
+      '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
+
+  List<String> get _slots => [
+    for (var t = _minutes(_start); t + _duration <= _minutes(_end); t += _duration)
+      '${_time(t)} - ${_time(t + _duration)}',
+  ];
+
+  Future<String?> _pickTime(String current) async {
+    final m = _minutes(current);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: m ~/ 60, minute: m % 60),
+    );
+    return picked == null ? null : _time(picked.hour * 60 + picked.minute);
+  }
+
+  Future<void> _run(Future<void> Function() action, String success, ValueChanged<bool> busy) async {
+    setState(() => busy(true));
     try {
-      final repo = ref.read(appointmentRepositoryProvider);
-      final hId = widget.hospitalId ?? 1;
-
-      await repo.updateHospitalSchedule(
-        hospitalId: hId,
-        workingHoursStart: _startCtrl.text.trim(),
-        workingHoursEnd: _endCtrl.text.trim(),
-        slotDurationMinutes: int.parse(_durationCtrl.text.trim()),
-        availableDays: '1,2,3,4,5',
-      );
-
-      setState(() {
-        _statusMsg = 'Configuration horaire enregistrée avec succès !';
-      });
-    } catch (e) {
-      setState(() {
-        _statusMsg = 'Erreur lors de la sauvegarde du planning.';
-      });
+      await action();
+      if (mounted) AppFeedback.toast(context, success);
+    } on AppFailure catch (f) {
+      if (mounted) AppFeedback.toast(context, failureMessage(AppLocalizations.of(context), f), error: true);
     } finally {
-      setState(() {
-        _isSaving = false;
-      });
+      if (mounted) setState(() => busy(false));
     }
   }
 
-  Future<void> _blockSlot() async {
-    setState(() {
-      _isSaving = true;
-      _statusMsg = null;
-    });
-
-    try {
-      final repo = ref.read(appointmentRepositoryProvider);
-      final hId = widget.hospitalId ?? 1;
-
-      await repo.blockSlot(
-        hospitalId: hId,
-        blockedDate: _blockedDate,
-        timeSlot: _blockedSlotCtrl.text.trim().isNotEmpty ? _blockedSlotCtrl.text.trim() : null,
-        reason: _reasonCtrl.text.trim().isNotEmpty ? _reasonCtrl.text.trim() : null,
-      );
-
-      _reasonCtrl.clear();
-      _blockedSlotCtrl.clear();
-
-      setState(() {
-        _statusMsg = 'Créneau ou date bloqué(e) avec succès !';
-      });
-    } catch (e) {
-      setState(() {
-        _statusMsg = 'Erreur lors du blocage du créneau.';
-      });
-    } finally {
-      setState(() {
-        _isSaving = false;
-      });
+  void _save(int hospitalId) {
+    if (_openDays.isEmpty) {
+      AppFeedback.toast(context, 'Choisissez au moins un jour d’ouverture.', error: true);
+      return;
     }
+    if (_minutes(_end) <= _minutes(_start)) {
+      AppFeedback.toast(context, 'La fermeture doit suivre l’ouverture.', error: true);
+      return;
+    }
+    _run(() async {
+      await ref
+          .read(appointmentRepositoryProvider)
+          .updateHospitalSchedule(
+            hospitalId: hospitalId,
+            workingHoursStart: _start,
+            workingHoursEnd: _end,
+            slotDurationMinutes: _duration,
+            availableDays: (_openDays.toList()..sort()).join(','),
+          );
+      ref.invalidate(hospitalsListProvider);
+    }, 'Horaires enregistrés.', (v) => _saving = v);
   }
+
+  void _close(int hospitalId) => _run(() async {
+    await ref
+        .read(appointmentRepositoryProvider)
+        .blockSlot(
+          hospitalId: hospitalId,
+          blockedDate: _closedDate,
+          timeSlot: _closedSlot,
+          reason: _reason.text.trim().isEmpty ? null : _reason.text.trim(),
+        );
+    _reason.clear();
+  }, 'Fermeture enregistrée. Les patients ne peuvent plus réserver ce créneau.', (v) => _blocking = v);
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-
+    final hospitals = ref.watch(hospitalsListProvider);
+    final error = hospitals.error;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Gestion des créneaux hospitaliers'),
-        actions: const [
-          AccountMenuButton(),
-          SizedBox(width: AppSpace.x2),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: AppSpace.x10),
-          child: ContentFrame(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: AppSpace.x2),
-                Text(
-                  'Configuration du planning',
-                  style: context.text.headlineLarge,
-                ),
-                const SizedBox(height: AppSpace.x1),
-                Text(
-                  'Définissez les heures d\'ouverture, la durée des rendez-vous et bloquez des dates spécifiques.',
-                  style: context.text.bodyMedium,
-                ),
-                const SizedBox(height: AppSpace.x6),
-
-                if (_statusMsg != null) ...[
-                  AppCard(
-                    color: c.actionTint,
-                    child: Row(
-                      children: [
-                        Icon(Icons.info_outline_rounded, color: c.action),
-                        const SizedBox(width: AppSpace.x3),
-                        Expanded(child: Text(_statusMsg!, style: context.text.bodyMedium)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.x6),
-                ],
-
-                Form(
-                  key: _formKey,
-                  child: AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Heures de réception', style: context.text.titleMedium),
-                        const SizedBox(height: AppSpace.x4),
-
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextFormField(
-                                controller: _startCtrl,
-                                decoration: const InputDecoration(
-                                  labelText: 'Heure de début',
-                                  hintText: '08:00',
-                                ),
-                                validator: (v) => (v == null || v.isBlank) ? 'Requis' : null,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpace.x3),
-                            Expanded(
-                              child: TextFormField(
-                                controller: _endCtrl,
-                                decoration: const InputDecoration(
-                                  labelText: 'Heure de fin',
-                                  hintText: '17:00',
-                                ),
-                                validator: (v) => (v == null || v.isBlank) ? 'Requis' : null,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpace.x4),
-
-                        TextFormField(
-                          controller: _durationCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Durée par rendez-vous (minutes)',
-                            hintText: '30',
-                          ),
-                          validator: (v) => (v == null || int.tryParse(v) == null) ? 'Entrez un nombre valide' : null,
-                        ),
-                        const SizedBox(height: AppSpace.x4),
-
-                        AppButton(
-                          label: 'Enregistrer la configuration',
-                          loading: _isSaving,
-                          onPressed: _saveSchedule,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: AppSpace.x6),
-
-                // Section Blocage de créneau / date
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Bloquer une date ou un créneau', style: context.text.titleMedium),
-                      const SizedBox(height: AppSpace.x2),
-                      Text(
-                        'Indiquez une date ou un créneau précis à fermer pour congés, travaux ou indisponibilité.',
-                        style: context.text.bodySmall,
-                      ),
-                      const SizedBox(height: AppSpace.x4),
-
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              icon: const Icon(Icons.calendar_today_rounded, size: 18),
-                              label: Text(Formatters.date(_blockedDate)),
-                              onPressed: () async {
-                                final picked = await showDatePicker(
-                                  context: context,
-                                  initialDate: _blockedDate,
-                                  firstDate: DateTime.now(),
-                                  lastDate: DateTime.now().add(const Duration(days: 365)),
-                                );
-                                if (picked != null) {
-                                  setState(() => _blockedDate = picked);
-                                }
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpace.x3),
-
-                      TextFormField(
-                        controller: _blockedSlotCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Créneau spécifique (optionnel)',
-                          hintText: 'ex: 09:00 - 09:30 (laisser vide pour toute la journée)',
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.x3),
-
-                      TextFormField(
-                        controller: _reasonCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Motif du blocage',
-                          hintText: 'ex: Travaux, Jour férié, Réunion de service...',
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.x4),
-
-                      AppButton(
-                        label: 'Bloquer ce créneau',
-                        variant: AppButtonVariant.secondary,
-                        loading: _isSaving,
-                        onPressed: _blockSlot,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+      appBar: AppBar(title: const Text('Horaires')),
+      body: switch (hospitals.value) {
+        null when error != null => ErrorView(
+          message: failureMessage(AppLocalizations.of(context), error is AppFailure ? error : UnexpectedFailure(error)),
+          onRetry: () => ref.invalidate(hospitalsListProvider),
         ),
-      ),
+        null => const LoadingView(),
+        [] => const MessageView(
+          icon: Icons.local_hospital_outlined,
+          title: 'Aucun établissement',
+          body: 'Aucun hôpital actif n’est enregistré.',
+        ),
+        final list => _form(list),
+      },
     );
   }
-}
 
-extension on String? {
-  bool get isBlank => this == null || this!.trim().isEmpty;
+  Widget _form(List<Hospital> hospitals) {
+    final selected = hospitals.firstWhere((h) => h.id == _hospitalId, orElse: () => hospitals.first);
+    if (_loadedId != selected.id) _load(selected);
+
+    Widget time(String label, String value, ValueChanged<String> onPicked) => InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      onTap: () async {
+        final picked = await _pickTime(value);
+        if (picked != null && mounted) {
+          setState(() {
+            onPicked(picked);
+            _closedSlot = null;
+          });
+        }
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.schedule_rounded)),
+        child: Text(value),
+      ),
+    );
+
+    const gap = SizedBox(height: AppSpace.x4);
+    return ListView(
+      padding: const EdgeInsets.only(top: AppSpace.x3, bottom: AppSpace.x10),
+      children: [
+        ContentFrame(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DropdownButtonFormField<int>(
+                initialValue: selected.id,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Établissement'),
+                items: [for (final h in hospitals) DropdownMenuItem(value: h.id, child: Text(h.name))],
+                onChanged: (id) => setState(() => _hospitalId = id),
+              ),
+              const SizedBox(height: AppSpace.x6),
+              const SectionLabel('Réception'),
+              Wrap(
+                spacing: AppSpace.x2,
+                runSpacing: AppSpace.x2,
+                children: [
+                  for (final (i, day) in _days.indexed)
+                    FilterChip(
+                      label: Text(day),
+                      selected: _openDays.contains(i + 1),
+                      showCheckmark: false,
+                      onSelected: (on) => setState(() => on ? _openDays.add(i + 1) : _openDays.remove(i + 1)),
+                    ),
+                ],
+              ),
+              gap,
+              Row(
+                children: [
+                  Expanded(child: time('Ouverture', _start, (v) => _start = v)),
+                  const SizedBox(width: AppSpace.x3),
+                  Expanded(child: time('Fermeture', _end, (v) => _end = v)),
+                ],
+              ),
+              gap,
+              DropdownButtonFormField<int>(
+                key: ValueKey('duration-${selected.id}'),
+                initialValue: _duration,
+                decoration: const InputDecoration(labelText: 'Durée d’un rendez-vous'),
+                items: [
+                  for (final d in {..._durations, _duration}.toList()..sort())
+                    DropdownMenuItem(value: d, child: Text('$d min')),
+                ],
+                onChanged: (d) => setState(() {
+                  _duration = d!;
+                  _closedSlot = null;
+                }),
+              ),
+              gap,
+              AppButton(label: 'Enregistrer les horaires', loading: _saving, onPressed: () => _save(selected.id)),
+              const SizedBox(height: AppSpace.x8),
+              const SectionLabel('Fermeture ponctuelle'),
+              InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _closedDate,
+                    firstDate: DateTime.now(),
+                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                  );
+                  if (picked != null && mounted) setState(() => _closedDate = picked);
+                },
+                child: InputDecorator(
+                  decoration: const InputDecoration(labelText: 'Date', suffixIcon: Icon(Icons.event_rounded)),
+                  child: Text(Formatters.date(_closedDate)),
+                ),
+              ),
+              gap,
+              DropdownButtonFormField<String?>(
+                key: ValueKey('slot-${selected.id}-$_start-$_end-$_duration'),
+                initialValue: _closedSlot,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Créneau'),
+                items: [
+                  const DropdownMenuItem(child: Text('Toute la journée')),
+                  for (final s in _slots) DropdownMenuItem(value: s, child: Text(s)),
+                ],
+                onChanged: (s) => setState(() => _closedSlot = s),
+              ),
+              gap,
+              TextField(
+                controller: _reason,
+                maxLength: 255,
+                decoration: const InputDecoration(labelText: 'Motif (facultatif)'),
+              ),
+              const SizedBox(height: AppSpace.x2),
+              AppButton(
+                label: 'Fermer ce créneau',
+                variant: AppButtonVariant.secondary,
+                loading: _blocking,
+                onPressed: () => _close(selected.id),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

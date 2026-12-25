@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/services/directions.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../sos/domain/entities/sos_location.dart';
 import '../../../sos/presentation/widgets/location_map.dart';
 import '../../../sos/presentation/widgets/sos_status_style.dart';
@@ -52,7 +51,7 @@ class HospitalDetailScreen extends ConsumerWidget {
           if (detail.hasValue)
             IconButton(
               tooltip: l.commonRetry,
-              icon: const Icon(PhosphorIconsLight.arrowClockwise),
+              icon: const Icon(Icons.refresh_rounded),
               onPressed: () => ref.read(provider.notifier).reload(),
             ),
         ],
@@ -180,7 +179,7 @@ class _Body extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(PhosphorIconsLight.chatCircleText, color: c.inkSoft),
+                      Icon(Icons.chat_bubble_outline_rounded, color: c.inkSoft),
                       const SizedBox(width: AppSpace.x3),
                       Expanded(child: Text(Formatters.sosMessage(r.decisionMessage!), style: context.text.bodyLarge)),
                     ],
@@ -263,7 +262,7 @@ class _LocationCard extends StatelessWidget {
           const SizedBox(height: AppSpace.x2),
           AppButton(
             label: l.hospitalDirections,
-            icon: PhosphorIconsLight.navigationArrow,
+            icon: Icons.near_me_outlined,
             variant: AppButtonVariant.secondary,
             onPressed: () =>
                 openDirections(latitude: location.latitude, longitude: location.longitude, address: location.address),

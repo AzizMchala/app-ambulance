@@ -3,7 +3,7 @@ import 'service_cards.dart';
 import 'voice_interview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/app_colors.dart';
+import '../../core/theme/app_colors.dart';
 import 'fleet_answers.dart';
 import 'fleet_visuals.dart';
 import 'repository.dart';
@@ -20,9 +20,9 @@ class FleetHelp extends StatelessWidget {
     builder: (_, v, child) => Transform.scale(scale: v, child: child),
     child: FloatingActionButton.small(
       heroTag: null,
-      tooltip: 'Assistant flotte',
-      backgroundColor: const Color(0xff10485b),
-      foregroundColor: const Color(0xff9cf8da),
+      tooltip: 'Aide sur la flotte',
+      backgroundColor: const Color(0xff222222),
+      foregroundColor: const Color(0xffffc7b8),
       onPressed: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -32,7 +32,7 @@ class FleetHelp extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         builder: (_) => const _Conversation(),
       ),
-      child: const Icon(Icons.auto_awesome_rounded, size: 21),
+      child: const Icon(Icons.question_mark_rounded, size: 20),
     ),
   );
 }
@@ -230,13 +230,13 @@ class _ChatState extends ConsumerState<_Conversation>
           child: Column(
             children: [
               Container(
-                color: const Color(0xff10394e),
+                color: const Color(0xff222222),
                 padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
                 child: Row(
                   children: [
                     const Icon(
                       Icons.auto_awesome_rounded,
-                      color: Color(0xff96f5dc),
+                      color: Color(0xffffc7b8),
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -244,7 +244,7 @@ class _ChatState extends ConsumerState<_Conversation>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Assistant flotte',
+                            'Aide sur la flotte',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 17,
@@ -254,7 +254,7 @@ class _ChatState extends ConsumerState<_Conversation>
                           Text(
                             'IA locale · Consultation uniquement',
                             style: TextStyle(
-                              color: Color(0xffaeebdf),
+                              color: Color(0xffffd9cf),
                               fontSize: 11,
                             ),
                           ),

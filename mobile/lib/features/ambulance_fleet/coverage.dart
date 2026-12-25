@@ -5,11 +5,11 @@ import 'package:url_launcher/url_launcher.dart';
 import 'regions.dart';
 import 'repository.dart';
 
-const _sea = Color(0xffecf5fa);
-const _ink = Color(0xff123452);
-const _accent = Color(0xff047765);
-const _blue = Color(0xff235fc1);
-const _empty = Color(0xffaa5115);
+const _sea = Color(0xfffff6f3);
+const _ink = Color(0xff222222);
+const _accent = Color(0xff14724f);
+const _blue = Color(0xffc93b25);
+const _empty = Color(0xff8a5a00);
 
 /// Indicateur de rattachement, sans extrapoler une position GPS.
 bool ready(Item v) =>
@@ -97,7 +97,7 @@ class _Atlas extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = const Color(0xffdceaf2)
+      ..color = const Color(0xfff6e3dd)
       ..strokeWidth = .65;
     for (double x = 0; x < size.width; x += 30) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
@@ -111,8 +111,8 @@ class _Atlas extends CustomPainter {
       fill.color = selected == name
           ? _blue
           : counts[name] == 0
-          ? const Color(0xffffd8b6)
-          : const Color(0xff81d7c4);
+          ? const Color(0xfff8edd8)
+          : const Color(0xffffb3a2);
       canvas.drawPath(entry.value.path, fill);
       canvas.drawPath(
         entry.value.path,
@@ -141,7 +141,7 @@ class _Atlas extends CustomPainter {
             ..lineTo(center.dx, center.dy),
           Paint()
             ..style = PaintingStyle.stroke
-            ..color = focus ? _ink : const Color(0x88506d81)
+            ..color = focus ? _ink : const Color(0x88806a64)
             ..strokeWidth = focus ? 2 : 0.85,
         );
         canvas.drawCircle(center, focus ? 6 : 4, Paint()..color = Colors.white);

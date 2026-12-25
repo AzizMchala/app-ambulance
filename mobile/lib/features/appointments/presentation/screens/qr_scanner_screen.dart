@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../domain/entities/verify_qr_result.dart';
 import '../providers/appointment_providers.dart';
@@ -180,12 +180,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                           );
                           if (sheetContext.mounted) {
                             Navigator.of(sheetContext).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Arrivée du patient enregistrée avec succès !'),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
+                            AppFeedback.toast(context, 'Arrivée du patient enregistrée avec succès !');
                           }
                         } catch (e) {
                           if (sheetContext.mounted) {

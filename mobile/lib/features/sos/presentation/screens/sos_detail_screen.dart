@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../domain/entities/sos_location.dart';
 import '../../domain/entities/sos_request.dart';
 import '../../domain/entities/sos_status.dart';
@@ -39,7 +38,7 @@ class SosDetailScreen extends ConsumerWidget {
           if (detail.hasValue)
             IconButton(
               tooltip: l.commonRetry,
-              icon: const Icon(PhosphorIconsLight.arrowClockwise),
+              icon: const Icon(Icons.refresh_rounded),
               onPressed: () => ref.read(provider.notifier).refreshStatus(force: true),
             ),
         ],
@@ -123,7 +122,7 @@ class _DetailBody extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.x5, vertical: AppSpace.x3),
                 child: Column(
                   children: [
-                    InfoRow(label: l.detailDate, value: Formatters.dateLong(r.createdAt)),
+                    InfoRow(label: l.detailDate, value: Formatters.dateFull(r.createdAt)),
                     InfoRow(label: l.detailTime, value: Formatters.time(r.createdAt)),
                     InfoRow(
                       label: l.detailUpdated,
@@ -137,7 +136,7 @@ class _DetailBody extends ConsumerWidget {
                 AppButton(
                   label: l.detailCancel,
                   variant: AppButtonVariant.secondary,
-                  icon: PhosphorIconsLight.prohibit,
+                  icon: Icons.block_rounded,
                   loading: state.isCancelling,
                   onPressed: () => _cancel(context, ref),
                 ),
@@ -233,7 +232,7 @@ class _DecisionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            message != null || decided ? PhosphorIconsLight.chatCircleText : PhosphorIconsLight.hourglassMedium,
+            message != null || decided ? Icons.chat_bubble_outline_rounded : Icons.hourglass_empty_rounded,
             color: c.inkSoft,
             size: 24,
           ),

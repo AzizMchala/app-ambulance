@@ -5,6 +5,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../core/theme/widgets.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../reminders/presentation/controllers/reminders_controller.dart';
 import 'session_controller.dart';
 
 class AccountMenuButton extends ConsumerWidget {
@@ -30,6 +31,15 @@ class AccountMenuButton extends ConsumerWidget {
     }
   }
 
+  Future<void> _logout(WidgetRef ref) async {
+    final session = ref.read(sessionControllerProvider.notifier);
+    // Les rappels du patient ne doivent pas sonner après sa déconnexion.
+    if (ref.read(sessionControllerProvider).value?.isPatient ?? false) {
+      await ref.read(remindersControllerProvider.notifier).stopNotifications();
+    }
+    await session.logout();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -47,7 +57,7 @@ class AccountMenuButton extends ConsumerWidget {
         } else if (value == 'biometric') {
           _toggleBiometric(context, ref, isBioEnrolled);
         } else if (value == 'logout') {
-          ref.read(sessionControllerProvider.notifier).logout();
+          _logout(ref);
         }
       },
       itemBuilder: (_) => [

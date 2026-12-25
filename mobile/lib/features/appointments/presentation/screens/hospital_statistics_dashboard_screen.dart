@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../domain/entities/hospital_statistics.dart';
 import '../controllers/hospital_statistics_controller.dart';
@@ -138,7 +137,7 @@ class HospitalStatisticsDashboardScreen extends ConsumerWidget {
             child: Column(
               children: [
                 IconBadge(
-                  icon: PhosphorIconsLight.chartBar,
+                  icon: Icons.bar_chart_rounded,
                   background: c.surfaceSunken,
                   foreground: c.inkMuted,
                   size: 56,
@@ -180,7 +179,7 @@ class HospitalStatisticsDashboardScreen extends ConsumerWidget {
               child: StatisticsCard(
                 title: 'Total RDV',
                 count: '${stats.totalAppointments}',
-                icon: PhosphorIconsLight.calendarCheck,
+                icon: Icons.event_available_rounded,
                 background: c.surfaceSunken,
                 foreground: c.ink,
                 subtitle: '$selectedYear',
@@ -191,7 +190,7 @@ class HospitalStatisticsDashboardScreen extends ConsumerWidget {
               child: StatisticsCard(
                 title: 'Confirmés',
                 count: '${stats.confirmedAppointments}',
-                icon: PhosphorIconsLight.checkCircle,
+                icon: Icons.check_circle_outline_rounded,
                 background: c.successTint,
                 foreground: c.success,
                 subtitle: '${stats.confirmedPercentage.toStringAsFixed(1)}% du total',
@@ -206,7 +205,7 @@ class HospitalStatisticsDashboardScreen extends ConsumerWidget {
               child: StatisticsCard(
                 title: 'En attente',
                 count: '${stats.pendingAppointments}',
-                icon: PhosphorIconsLight.clock,
+                icon: Icons.schedule_rounded,
                 background: c.warningTint,
                 foreground: c.warning,
                 subtitle: '${stats.pendingPercentage.toStringAsFixed(1)}% du total',
@@ -217,7 +216,7 @@ class HospitalStatisticsDashboardScreen extends ConsumerWidget {
               child: StatisticsCard(
                 title: 'Annulés',
                 count: '${stats.cancelledAppointments}',
-                icon: PhosphorIconsLight.xCircle,
+                icon: Icons.cancel_outlined,
                 background: c.dangerTint,
                 foreground: c.onDangerTint,
                 subtitle: '${stats.cancelledPercentage.toStringAsFixed(1)}% du total',

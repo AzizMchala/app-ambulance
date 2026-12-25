@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../app/theme/app_colors.dart';
+import '../../core/theme/app_colors.dart';
 import 'fleet_visuals.dart';
 import 'service_cards.dart';
 import 'repository.dart';
@@ -71,7 +71,7 @@ class _MissionsBoardState extends State<MissionsBoard> {
                     Text(
                       'Véhicules disponibles · ${widget.available}',
                       style: const TextStyle(
-                        color: Color(0xff96f3da),
+                        color: Color(0xffffc7b8),
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -4,6 +4,10 @@ import 'app_failure.dart';
 /// Traduit une [AppFailure] en message localisé lisible pour le patient.
 String failureMessage(AppLocalizations l, AppFailure failure) {
   switch (failure.code) {
+    case 'SOS_ALREADY_ACTIVE':
+      return l.errorSosAlreadyActive;
+    case 'INVALID_STATUS_TRANSITION':
+      return l.errorInvalidTransition;
     case 'INVALID_CREDENTIALS':
       return l.authInvalidCredentials;
     case 'EMAIL_TAKEN':
@@ -17,6 +21,10 @@ String failureMessage(AppLocalizations l, AppFailure failure) {
     NotFoundFailure() => l.errorNotFound,
     ValidationFailure() => l.errorValidation,
     ServerFailure() => l.errorServer,
+    LocationServiceDisabledFailure() => l.locationServiceOff,
+    LocationPermissionFailure() => l.locationPermissionDenied,
+    LocationTimeoutFailure() => l.locationTimeout,
+    LocationUnavailableFailure() => l.locationError,
     ApiFailure(:final message) when message != null && message.isNotEmpty => message,
     _ => l.errorUnexpected,
   };

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../domain/entities/sos_request.dart';
 import '../controllers/sos_history_controller.dart';
 import '../sos_paths.dart';
@@ -63,7 +62,7 @@ class _SosHistoryScreenState extends ConsumerState<SosHistoryScreen> {
               child: SizedBox(
                 height: box.maxHeight,
                 child: MessageView(
-                  icon: PhosphorIconsLight.clockCounterClockwise,
+                  icon: Icons.history_rounded,
                   title: l.historyEmptyTitle,
                   body: l.historyEmptyBody,
                 ),
@@ -163,7 +162,7 @@ class _Footer extends ConsumerWidget {
     if (!state.hasMore) {
       return Padding(
         padding: const EdgeInsets.all(AppSpace.x4),
-        child: Center(child: Icon(PhosphorIconsLight.dotsThree, color: context.colors.inkMuted)),
+        child: Center(child: Icon(Icons.more_horiz_rounded, color: context.colors.inkMuted)),
       );
     }
     return const SizedBox(height: AppSpace.x10);

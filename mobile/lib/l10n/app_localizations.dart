@@ -753,6 +753,882 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'le {date}'**
   String relativeAt(String date);
+
+  /// No description provided for @commonSeeDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les détails'**
+  String get commonSeeDetails;
+
+  /// No description provided for @errorSosAlreadyActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà une demande SOS en cours.'**
+  String get errorSosAlreadyActive;
+
+  /// No description provided for @errorInvalidTransition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande ne peut plus être modifiée.'**
+  String get errorInvalidTransition;
+
+  /// No description provided for @sosHomeGreeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {name}'**
+  String sosHomeGreeting(String name);
+
+  /// No description provided for @sosHomeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin d\'une aide médicale ?'**
+  String get sosHomeTitle;
+
+  /// No description provided for @sosHomeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'est envoyé sans votre confirmation.'**
+  String get sosHomeSubtitle;
+
+  /// No description provided for @sosButtonLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'SOS'**
+  String get sosButtonLabel;
+
+  /// No description provided for @sosButtonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparer une alerte'**
+  String get sosButtonHint;
+
+  /// No description provided for @sosButtonSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bouton SOS. Ouvre la vérification de l\'alerte avant envoi.'**
+  String get sosButtonSemantics;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre position'**
+  String get locationTitle;
+
+  /// No description provided for @locationChecking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification de la localisation…'**
+  String get locationChecking;
+
+  /// No description provided for @locationAcquiring.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche du signal GPS…'**
+  String get locationAcquiring;
+
+  /// No description provided for @locationReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position GPS disponible'**
+  String get locationReady;
+
+  /// No description provided for @locationAccuracy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précision ± {meters} m'**
+  String locationAccuracy(int meters);
+
+  /// No description provided for @locationStale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position ancienne'**
+  String get locationStale;
+
+  /// No description provided for @locationStaleAge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevée il y a {minutes} min : elle n\'est peut-être plus exacte.'**
+  String locationStaleAge(int minutes);
+
+  /// No description provided for @locationServiceOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'La localisation est désactivée'**
+  String get locationServiceOff;
+
+  /// No description provided for @locationServiceOffHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez-la pour joindre votre position à l\'alerte.'**
+  String get locationServiceOffHint;
+
+  /// No description provided for @locationPermissionNeeded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisation nécessaire'**
+  String get locationPermissionNeeded;
+
+  /// No description provided for @locationPermissionNeededHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre position aide les secours à vous trouver plus vite.'**
+  String get locationPermissionNeededHint;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès à la position refusé'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationPermissionDeniedForeverHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez la localisation dans les réglages, ou saisissez votre adresse.'**
+  String get locationPermissionDeniedForeverHint;
+
+  /// No description provided for @locationTimeout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun signal GPS pour l\'instant'**
+  String get locationTimeout;
+
+  /// No description provided for @locationTimeoutHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapprochez-vous d\'une fenêtre, réessayez ou saisissez votre adresse.'**
+  String get locationTimeoutHint;
+
+  /// No description provided for @locationError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localisation indisponible'**
+  String get locationError;
+
+  /// No description provided for @locationErrorHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez saisir votre adresse à la place.'**
+  String get locationErrorHint;
+
+  /// No description provided for @locationActionEnable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer'**
+  String get locationActionEnable;
+
+  /// No description provided for @locationActionAllow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser'**
+  String get locationActionAllow;
+
+  /// No description provided for @locationActionSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get locationActionSettings;
+
+  /// No description provided for @locationActionRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get locationActionRetry;
+
+  /// No description provided for @locationActionRefresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser la position'**
+  String get locationActionRefresh;
+
+  /// No description provided for @locationSourceGps.
+  ///
+  /// In fr, this message translates to:
+  /// **'GPS en direct'**
+  String get locationSourceGps;
+
+  /// No description provided for @locationSourceLastKnown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière position connue'**
+  String get locationSourceLastKnown;
+
+  /// No description provided for @locationSourceManual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse saisie'**
+  String get locationSourceManual;
+
+  /// No description provided for @locationCoordinates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coordonnées'**
+  String get locationCoordinates;
+
+  /// No description provided for @locationCapturedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevée à {time}'**
+  String locationCapturedAt(String time);
+
+  /// No description provided for @locationMapUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte indisponible sans position GPS'**
+  String get locationMapUnavailable;
+
+  /// No description provided for @latestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière demande'**
+  String get latestTitle;
+
+  /// No description provided for @latestEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande envoyée pour l\'instant.'**
+  String get latestEmpty;
+
+  /// No description provided for @homeHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get homeHistory;
+
+  /// No description provided for @homeHistoryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes vos demandes'**
+  String get homeHistoryHint;
+
+  /// No description provided for @homeCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler le {number}'**
+  String homeCall(String number);
+
+  /// No description provided for @homeCallHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'SAMU, même sans Internet'**
+  String get homeCallHint;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier l\'alerte'**
+  String get reviewTitle;
+
+  /// No description provided for @ambulanceLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche des ambulances disponibles…'**
+  String get ambulanceLoading;
+
+  /// No description provided for @ambulanceFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilités inconnues. Vous pouvez envoyer votre SOS.'**
+  String get ambulanceFailed;
+
+  /// No description provided for @ambulanceEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune ambulance disponible pour le moment. Vous pouvez envoyer votre SOS.'**
+  String get ambulanceEmpty;
+
+  /// No description provided for @ambulanceCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 ambulance disponible} other{{count} ambulances disponibles}}'**
+  String ambulanceCount(int count);
+
+  /// No description provided for @ambulanceRefresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser les disponibilités'**
+  String get ambulanceRefresh;
+
+  /// No description provided for @ambulanceCrew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe'**
+  String get ambulanceCrew;
+
+  /// No description provided for @ambulanceDriver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ambulancier'**
+  String get ambulanceDriver;
+
+  /// No description provided for @ambulanceEquipment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matériel'**
+  String get ambulanceEquipment;
+
+  /// No description provided for @ambulanceEquipmentEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun équipement opérationnel renseigné'**
+  String get ambulanceEquipmentEmpty;
+
+  /// No description provided for @ambulanceMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir toutes les ambulances'**
+  String get ambulanceMore;
+
+  /// No description provided for @ambulanceLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire la liste'**
+  String get ambulanceLess;
+
+  /// No description provided for @ambulanceNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’hôpital choisit l’ambulance après réception du SOS.'**
+  String get ambulanceNote;
+
+  /// No description provided for @reviewIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôlez votre localisation avant d\'envoyer.'**
+  String get reviewIntro;
+
+  /// No description provided for @reviewAddressLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse ou repère'**
+  String get reviewAddressLabel;
+
+  /// No description provided for @reviewAddressHintGps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif : étage, bâtiment, repère…'**
+  String get reviewAddressHintGps;
+
+  /// No description provided for @reviewAddressHintRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rue, ville, repère visible…'**
+  String get reviewAddressHintRequired;
+
+  /// No description provided for @reviewAddressRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez une adresse : aucune position GPS utilisable.'**
+  String get reviewAddressRequired;
+
+  /// No description provided for @reviewAddressTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse trop courte (5 caractères minimum).'**
+  String get reviewAddressTooShort;
+
+  /// No description provided for @reviewUseStale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer quand même cette position ancienne'**
+  String get reviewUseStale;
+
+  /// No description provided for @reviewNoCoordinates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune coordonnée GPS ne sera envoyée : l\'adresse saisie sera la seule localisation.'**
+  String get reviewNoCoordinates;
+
+  /// No description provided for @reviewSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer l\'alerte SOS'**
+  String get reviewSend;
+
+  /// No description provided for @reviewSending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi en cours…'**
+  String get reviewSending;
+
+  /// No description provided for @confirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer l\'alerte ?'**
+  String get confirmTitle;
+
+  /// No description provided for @confirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande sera transmise aux secours avec la localisation ci-dessous.'**
+  String get confirmBody;
+
+  /// No description provided for @confirmSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get confirmSend;
+
+  /// No description provided for @sendFailedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'alerte n\'a pas été envoyée'**
+  String get sendFailedTitle;
+
+  /// No description provided for @sendFailedNetworkHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si c\'est urgent, appelez directement le {number}.'**
+  String sendFailedNetworkHint(String number);
+
+  /// No description provided for @sendViewActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la demande en cours'**
+  String get sendViewActive;
+
+  /// No description provided for @sentBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alerte enregistrée par le serveur. Les secours ont reçu votre demande.'**
+  String get sentBanner;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos demandes SOS apparaîtront ici dès leur envoi.'**
+  String get historyEmptyBody;
+
+  /// No description provided for @historyLoadMoreError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger la suite.'**
+  String get historyLoadMoreError;
+
+  /// No description provided for @requestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande SOS'**
+  String get requestTitle;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get statusPending;
+
+  /// No description provided for @statusAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée'**
+  String get statusAccepted;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get statusInProgress;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get statusCompleted;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get statusRejected;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get statusCancelled;
+
+  /// No description provided for @statusUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inconnu'**
+  String get statusUnknown;
+
+  /// No description provided for @statusHeadlinePending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de décision'**
+  String get statusHeadlinePending;
+
+  /// No description provided for @statusHeadlineAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande acceptée'**
+  String get statusHeadlineAccepted;
+
+  /// No description provided for @statusHeadlineInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prise en charge en cours'**
+  String get statusHeadlineInProgress;
+
+  /// No description provided for @statusHeadlineCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intervention terminée'**
+  String get statusHeadlineCompleted;
+
+  /// No description provided for @statusHeadlineRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get statusHeadlineRejected;
+
+  /// No description provided for @statusHeadlineCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande annulée'**
+  String get statusHeadlineCancelled;
+
+  /// No description provided for @statusHeadlineUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut non reconnu par l\'application'**
+  String get statusHeadlineUnknown;
+
+  /// No description provided for @detailDecision.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décision'**
+  String get detailDecision;
+
+  /// No description provided for @detailNoDecision.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune décision reçue pour l\'instant.'**
+  String get detailNoDecision;
+
+  /// No description provided for @detailDecisionMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message des secours'**
+  String get detailDecisionMessage;
+
+  /// No description provided for @detailNoDecisionMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message n\'accompagne cette décision.'**
+  String get detailNoDecisionMessage;
+
+  /// No description provided for @detailLocation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localisation'**
+  String get detailLocation;
+
+  /// No description provided for @detailInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations'**
+  String get detailInfo;
+
+  /// No description provided for @detailDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get detailDate;
+
+  /// No description provided for @detailTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure'**
+  String get detailTime;
+
+  /// No description provided for @detailUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière mise à jour'**
+  String get detailUpdated;
+
+  /// No description provided for @detailCapturedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position relevée'**
+  String get detailCapturedAt;
+
+  /// No description provided for @detailTimeline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi du statut'**
+  String get detailTimeline;
+
+  /// No description provided for @detailTimelineEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun changement de statut enregistré.'**
+  String get detailTimelineEmpty;
+
+  /// No description provided for @detailAutoRefresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualisation automatique'**
+  String get detailAutoRefresh;
+
+  /// No description provided for @detailUpdatedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mis à jour {when}'**
+  String detailUpdatedAt(String when);
+
+  /// No description provided for @detailCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la demande'**
+  String get detailCancel;
+
+  /// No description provided for @detailCancelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette demande ?'**
+  String get detailCancelTitle;
+
+  /// No description provided for @detailCancelBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les secours sauront que vous n\'avez plus besoin d\'aide.'**
+  String get detailCancelBody;
+
+  /// No description provided for @detailCancelConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, annuler'**
+  String get detailCancelConfirm;
+
+  /// No description provided for @detailKeep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get detailKeep;
+
+  /// No description provided for @detailCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande annulée.'**
+  String get detailCancelled;
+
+  /// No description provided for @detailRefreshFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualisation impossible : les informations affichées peuvent être anciennes.'**
+  String get detailRefreshFailed;
+
+  /// No description provided for @roleHospital.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace hôpital'**
+  String get roleHospital;
+
+  /// No description provided for @hospitalGreeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {name}'**
+  String hospitalGreeting(String name);
+
+  /// No description provided for @hospitalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes SOS'**
+  String get hospitalTitle;
+
+  /// No description provided for @hospitalSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualisation automatique toutes les 15 secondes.'**
+  String get hospitalSubtitle;
+
+  /// No description provided for @hospitalTabToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get hospitalTabToHandle;
+
+  /// No description provided for @hospitalTabOngoing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get hospitalTabOngoing;
+
+  /// No description provided for @hospitalTabClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturées'**
+  String get hospitalTabClosed;
+
+  /// No description provided for @hospitalEmptyToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande en attente.'**
+  String get hospitalEmptyToHandle;
+
+  /// No description provided for @hospitalEmptyOngoing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune intervention en cours.'**
+  String get hospitalEmptyOngoing;
+
+  /// No description provided for @hospitalEmptyClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande clôturée.'**
+  String get hospitalEmptyClosed;
+
+  /// No description provided for @hospitalEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les nouvelles alertes apparaîtront ici automatiquement.'**
+  String get hospitalEmptyBody;
+
+  /// No description provided for @hospitalPatient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Patient'**
+  String get hospitalPatient;
+
+  /// No description provided for @hospitalStaleWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position ancienne : relevée {when}. Confirmez l\'adresse avec le patient si possible.'**
+  String hospitalStaleWarning(String when);
+
+  /// No description provided for @hospitalDirections.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire'**
+  String get hospitalDirections;
+
+  /// No description provided for @hospitalActionAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get hospitalActionAccept;
+
+  /// No description provided for @hospitalActionReject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get hospitalActionReject;
+
+  /// No description provided for @hospitalActionStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer'**
+  String get hospitalActionStart;
+
+  /// No description provided for @hospitalActionComplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get hospitalActionComplete;
+
+  /// No description provided for @hospitalSheetAcceptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter la demande'**
+  String get hospitalSheetAcceptTitle;
+
+  /// No description provided for @hospitalSheetRejectTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser la demande'**
+  String get hospitalSheetRejectTitle;
+
+  /// No description provided for @hospitalSheetStartTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intervention en cours'**
+  String get hospitalSheetStartTitle;
+
+  /// No description provided for @hospitalSheetCompleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer l\'intervention'**
+  String get hospitalSheetCompleteTitle;
+
+  /// No description provided for @hospitalSheetBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le patient verra ce changement et votre message sur son écran de suivi.'**
+  String get hospitalSheetBody;
+
+  /// No description provided for @hospitalMessageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message pour le patient'**
+  String get hospitalMessageLabel;
+
+  /// No description provided for @hospitalMessageHintOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif : ex. « Ambulance en route, arrivée dans 10 min »'**
+  String get hospitalMessageHintOptional;
+
+  /// No description provided for @hospitalMessageHintRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire : raison du refus et conseil au patient'**
+  String get hospitalMessageHintRequired;
+
+  /// No description provided for @hospitalMessageRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un message est obligatoire pour refuser une demande.'**
+  String get hospitalMessageRequired;
+
+  /// No description provided for @hospitalDecisionSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décision enregistrée : {status}.'**
+  String hospitalDecisionSaved(String status);
+
+  /// No description provided for @hospitalDecisionConflict.
+  ///
+  /// In fr, this message translates to:
+  /// **'La demande a changé entre-temps (annulée par le patient ou traitée par un collègue). Elle a été rechargée.'**
+  String get hospitalDecisionConflict;
+
+  /// No description provided for @hospitalNoAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande clôturée : aucune action possible.'**
+  String get hospitalNoAction;
+
+  /// No description provided for @requestNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande n° {id}'**
+  String requestNumber(int id);
+
+  /// No description provided for @detailId.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant'**
+  String get detailId;
+
+  /// No description provided for @hospitalPatientId.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dossier patient n° {id}'**
+  String hospitalPatientId(int id);
 }
 
 class _AppLocalizationsDelegate

@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'fleet_visuals.dart';
-import '../../app/theme/app_colors.dart';
+import '../../core/theme/app_colors.dart';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
@@ -160,7 +161,7 @@ class _CompassState extends State<CompassScreen> with WidgetsBindingObserver {
                   borderRadius: BorderRadius.circular(24),
                   gradient: const RadialGradient(
                     radius: .85,
-                    colors: [Color(0xff125462), Color(0xff10253e)],
+                    colors: [Color(0xff4a2f2a), Color(0xff222222)],
                   ),
                 ),
                 padding: const EdgeInsets.all(18),
@@ -170,7 +171,7 @@ class _CompassState extends State<CompassScreen> with WidgetsBindingObserver {
                       children: [
                         Icon(
                           mock ? Icons.science_outlined : Icons.sensors,
-                          color: const Color(0xff89efda),
+                          color: const Color(0xffffb3a2),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -184,10 +185,11 @@ class _CompassState extends State<CompassScreen> with WidgetsBindingObserver {
                             ),
                           ),
                         ),
-                        Switch(
+                        // Simulation réservée au développement : jamais proposée dans l'application livrée.
+                        if (kDebugMode) Switch(
                           value: mock,
-                          activeTrackColor: const Color(0xff71e4cd),
-                          activeThumbColor: const Color(0xff10253e),
+                          activeTrackColor: const Color(0xffffb3a2),
+                          activeThumbColor: const Color(0xff222222),
                           onChanged: (v) => setState(() {
                             mock = v;
                             running = true;
@@ -243,12 +245,12 @@ class _CompassState extends State<CompassScreen> with WidgetsBindingObserver {
                     Text(
                       a == null
                           ? (running && !mock
-                                ? 'Activez le mode simulation avec le bouton en haut.'
+                                ? 'Aucune mesure reçue du magnétomètre de ce téléphone.'
                                 : 'Aucune mesure active')
                           : 'Champ magnétique  ·  ${strength!.toStringAsFixed(1)} µT',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Color(0xffaae7e2),
+                        color: Color(0xffffd9cf),
                         fontSize: 13,
                       ),
                     ),
@@ -326,17 +328,17 @@ class _Dial extends CustomPainter {
     final r = size.shortestSide / 2;
     canvas.translate(size.width / 2, size.height / 2);
     canvas.scale(r / 117);
-    final p = Paint()..color = const Color(0xff092438);
+    final p = Paint()..color = const Color(0xff1a1716);
     canvas.drawCircle(Offset.zero, 115, p);
     canvas.drawCircle(
       Offset.zero,
       114,
       p
         ..style = PaintingStyle.stroke
-        ..color = const Color(0xff509498)
+        ..color = const Color(0xff8a6258)
         ..strokeWidth = 1.5,
     );
-    canvas.drawCircle(Offset.zero, 67, p..color = const Color(0xff274958));
+    canvas.drawCircle(Offset.zero, 67, p..color = const Color(0xff4a3530));
     final a = -(angle ?? 0) * math.pi / 180;
     canvas.save();
     canvas.rotate(a);
@@ -347,14 +349,14 @@ class _Dial extends CustomPainter {
         Offset(0, major ? -94 : -101),
         p
           ..strokeWidth = major ? 2.5 : 1
-          ..color = major ? const Color(0xff96f6db) : const Color(0xff62808e),
+          ..color = major ? const Color(0xffffc7b8) : const Color(0xff80706b),
       );
       if (major) {
         final text = TextPainter(
           text: TextSpan(
             text: const ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][i ~/ 9],
             style: TextStyle(
-              color: i == 0 ? const Color(0xffff8375) : Colors.white,
+              color: i == 0 ? const Color(0xffef533b) : Colors.white,
               fontSize: i % 18 == 0 ? 16 : 11,
               fontWeight: FontWeight.bold,
             ),
@@ -371,7 +373,7 @@ class _Dial extends CustomPainter {
       canvas.rotate(math.pi / 36);
     }
     if (angle != null) {
-      for (final color in const [Color(0xffff7166), Color(0xff89efda)]) {
+      for (final color in const [Color(0xffef533b), Color(0xffffb3a2)]) {
         canvas.drawPath(
           Path()
             ..moveTo(0, -62)
@@ -385,7 +387,7 @@ class _Dial extends CustomPainter {
         canvas.rotate(math.pi);
       }
       canvas.drawCircle(Offset.zero, 8, p..color = Colors.white);
-      canvas.drawCircle(Offset.zero, 5, p..color = const Color(0xff092438));
+      canvas.drawCircle(Offset.zero, 5, p..color = const Color(0xff1a1716));
     }
     canvas.restore();
     if (angle == null) {

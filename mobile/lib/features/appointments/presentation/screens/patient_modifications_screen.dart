@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/page_result.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../domain/entities/appointment_modification_request.dart';
 import '../controllers/patient_modifications_controller.dart';
@@ -141,7 +140,7 @@ class _PatientModificationsScreenState extends ConsumerState<PatientModification
         child: Column(
           children: [
             IconBadge(
-              icon: PhosphorIconsLight.folderDashed,
+              icon: Icons.folder_open_rounded,
               background: context.colors.surfaceSunken,
               foreground: context.colors.inkMuted,
               size: 56,

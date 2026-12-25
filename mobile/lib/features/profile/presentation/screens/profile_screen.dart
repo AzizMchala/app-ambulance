@@ -12,11 +12,16 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../../auth/presentation/session_controller.dart';
 import '../../../auth/presentation/widgets/biometric_security_card.dart';
+import '../../../appointments/presentation/screens/appointment_home_screen.dart';
+import '../../../reminders/presentation/controllers/reminders_controller.dart';
+import '../../../reminders/presentation/widgets/medication_reminders_tab.dart';
+import '../../../sos/presentation/controllers/sos_relay_controller.dart';
+import '../../../sos/presentation/screens/sos_home_screen.dart';
+import '../../../sos/presentation/widgets/sos_relay_card.dart';
 import '../../../triage/presentation/voice_triage_screen.dart';
 import '../../domain/patient_profile.dart';
 import '../controllers/emergency_contacts_controller.dart';
 import '../controllers/profile_controller.dart';
-import '../widgets/colleague_module_placeholder_tab.dart';
 import '../widgets/completion_banner.dart';
 import '../widgets/emergency_contact_card.dart';
 import '../widgets/emergency_contact_sheet.dart';
@@ -106,6 +111,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       danger: true,
     );
     if (ok && mounted) {
+      // Les rappels du patient ne doivent pas sonner après sa déconnexion.
+      await ref.read(remindersControllerProvider.notifier).stopNotifications();
       await ref.read(sessionControllerProvider.notifier).logout();
     }
   }
@@ -155,39 +162,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       body: SafeArea(
         child: switch (_navIndex) {
           0 => buildSosBody(),
-          1 => const ColleagueModulePlaceholderTab(
-            moduleCode: 'Module E2',
-            title: 'SOS et historique',
-            subtitle: 'Envoi SOS géolocalisé à l’hôpital et suivi de l’historique des décisions.',
-            sensorLabel: 'GPS (Position du patient)',
-            icon: Icons.history_rounded,
-            plannedFeatures: [
-              'Envoyer le SOS à l’hôpital avec position GPS ou adresse saisie.',
-              'Afficher la décision de régulation et l’historique complet des alertes.',
-            ],
-          ),
-          2 => const ColleagueModulePlaceholderTab(
-            moduleCode: 'Module E4',
-            title: 'Rendez-vous',
-            subtitle: 'Demande de créneau hospitalier, consultation des réponses et annulation.',
-            sensorLabel: 'Capteur de lumière (Lisibilité)',
-            icon: Icons.calendar_month_rounded,
-            plannedFeatures: [
-              'Demander un créneau médical à l’hôpital.',
-              'Consulter la réponse et annuler selon les règles prévues.',
-            ],
-          ),
-          _ => const ColleagueModulePlaceholderTab(
-            moduleCode: 'Module E5',
-            title: 'Rappels de médicaments',
-            subtitle: 'Gestion des rappels thérapeutiques et confirmation de prise.',
-            sensorLabel: 'Accéléromètre (Geste facultatif de report)',
-            icon: Icons.medication_rounded,
-            plannedFeatures: [
-              'Créer, afficher, modifier et supprimer les rappels du patient.',
-              'Recevoir une notification et confirmer manuellement la prise.',
-            ],
-          ),
+          1 => const SosHomeScreen(),
+          2 => const AppointmentHomeScreen(),
+          _ => const MedicationRemindersTab(),
         },
       ),
       bottomNavigationBar: Container(
@@ -364,10 +341,14 @@ class _ProfileBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: AppSpace.x4),
-                SosHoldCommandCenter(
-                  profile: profile,
-                  primaryContact: primaryContact,
-                  onAddPrimaryContact: onAddContact,
+                Consumer(
+                  builder: (context, ref, _) => SosHoldCommandCenter(
+                    profile: profile,
+                    primaryContact: primaryContact,
+                    onAddPrimaryContact: onAddContact,
+                    onTriggered: () => ref.read(sosRelayControllerProvider.notifier).start(),
+                    alertSheetHeader: const SosRelayCard(),
+                  ),
                 ),
                 const SizedBox(height: AppSpace.x4),
 

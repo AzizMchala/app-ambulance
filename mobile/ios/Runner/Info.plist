@@ -24,6 +24,25 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Votre position est transmise à l'hôpital quand vous envoyez une alerte SOS, et sert à guider l'équipe vers le patient.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID permet d'ouvrir votre compte sans saisir votre mot de passe.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>L'appareil photo sert à scanner les QR codes des ambulances et des rendez-vous.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Le micro sert à dicter vos symptômes pendant le triage vocal.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>La reconnaissance vocale transcrit les symptômes que vous dictez.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Les capteurs de mouvement orientent la carte et permettent de reporter un rappel en retournant le téléphone.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+		<string>sms</string>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../domain/entities/appointment_status.dart';
 
 extension AppointmentStatusStyle on AppointmentStatus {
   IconData get icon => switch (this) {
-        AppointmentStatus.pending => PhosphorIconsLight.clock,
-        AppointmentStatus.confirmed => PhosphorIconsLight.checkCircle,
-        AppointmentStatus.rejected => PhosphorIconsLight.xCircle,
-        AppointmentStatus.cancelled => PhosphorIconsLight.x,
-        AppointmentStatus.completed => PhosphorIconsLight.calendarCheck,
+        AppointmentStatus.pending => Icons.schedule_rounded,
+        AppointmentStatus.confirmed => Icons.check_circle_outline_rounded,
+        AppointmentStatus.rejected => Icons.cancel_outlined,
+        AppointmentStatus.cancelled => Icons.close_rounded,
+        AppointmentStatus.completed => Icons.event_available_rounded,
       };
 
   String get label => switch (this) {

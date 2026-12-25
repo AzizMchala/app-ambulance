@@ -54,7 +54,7 @@ class NotificationServiceImpl implements NotificationService {
       );
 
       await _plugin.initialize(
-        initSettings,
+        settings: initSettings,
         onDidReceiveNotificationResponse: (details) {
           debugPrint('Notification cliquée avec payload: ${details.payload}');
         },
@@ -116,7 +116,7 @@ class NotificationServiceImpl implements NotificationService {
 
       const details = NotificationDetails(android: androidDetails, iOS: iosDetails);
 
-      await _plugin.show(id, title, body, details, payload: payload);
+      await _plugin.show(id: id, title: title, body: body, notificationDetails: details, payload: payload);
     } catch (e) {
       debugPrint('Erreur lors de l\'affichage de la notification locale: $e');
     }
@@ -150,14 +150,12 @@ class NotificationServiceImpl implements NotificationService {
       final tzScheduled = tz.TZDateTime.from(scheduledDate, tz.local);
 
       await _plugin.zonedSchedule(
-        id,
-        title,
-        body,
-        tzScheduled,
-        details,
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tzScheduled,
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
         payload: payload,
       );
     } catch (e) {
@@ -168,7 +166,7 @@ class NotificationServiceImpl implements NotificationService {
   @override
   Future<void> cancelScheduledReminder(int id) async {
     try {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     } catch (_) {}
   }
 

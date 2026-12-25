@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../domain/entities/sos_request.dart';
 import 'sos_status_style.dart';
 
@@ -58,7 +57,7 @@ class SosRequestTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Icon(PhosphorIconsLight.mapPin, size: 14, color: c.inkMuted),
+                      Icon(Icons.location_on_outlined, size: 14, color: c.inkMuted),
                       const SizedBox(width: AppSpace.x1),
                       Expanded(
                         child: Text(
@@ -74,7 +73,7 @@ class SosRequestTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpace.x2),
-            Icon(PhosphorIconsLight.caretRight, size: 18, color: c.inkMuted),
+            Icon(Icons.chevron_right_rounded, size: 18, color: c.inkMuted),
           ],
         ),
       ),

@@ -1,15 +1,13 @@
-import '../../../ambulance_fleet/fleet_help.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../../auth/presentation/session_controller.dart';
 import '../../domain/entities/hospital_sos.dart';
@@ -19,7 +17,10 @@ import '../widgets/hospital_request_card.dart';
 
 /// Écran principal de l'espace hôpital : trois files (à traiter, en cours, clôturées).
 class HospitalQueueScreen extends ConsumerStatefulWidget {
-  const HospitalQueueScreen({super.key});
+  const HospitalQueueScreen({super.key, this.embedded = false});
+
+  /// `true` dans l'espace équipe, qui a déjà son en-tête.
+  final bool embedded;
 
   @override
   ConsumerState<HospitalQueueScreen> createState() => _HospitalQueueScreenState();
@@ -36,7 +37,6 @@ class _HospitalQueueScreenState extends ConsumerState<HospitalQueueScreen> {
     final toHandle = ref.watch(hospitalQueueControllerProvider(HospitalQueue.toHandle));
 
     return Scaffold(
-      floatingActionButton: const FleetHelp(),
       body: SafeArea(
         child: Column(
           children: [
@@ -45,16 +45,21 @@ class _HospitalQueueScreenState extends ConsumerState<HospitalQueueScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: AppSpace.x4),
-                  Row(
-                    children: [
-                      Expanded(child: Text(l.roleHospital.toUpperCase(), style: context.text.labelSmall)),
-                      TextButton.icon(onPressed: () => context.push('/fleet/list'), icon: const Icon(Icons.airport_shuttle_outlined), label: const Text('Flotte')),
-                      const AccountMenuButton(),
-                    ],
-                  ),
-                  if (user != null) Text(l.hospitalGreeting(user.fullName), style: context.text.bodyMedium),
-                  const SizedBox(height: AppSpace.x2),
-                  Text(l.hospitalTitle, style: context.text.headlineLarge),
+                  if (!widget.embedded) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            user == null ? '' : l.hospitalGreeting(user.fullName),
+                            style: context.text.bodyMedium,
+                          ),
+                        ),
+                        const AccountMenuButton(),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.x2),
+                  ],
+                  Text(l.hospitalTitle, style: context.text.headlineMedium),
                   const SizedBox(height: AppSpace.x1),
                   Text(l.hospitalSubtitle, style: context.text.bodySmall),
                   const SizedBox(height: AppSpace.x5),
@@ -215,9 +220,9 @@ class _QueueListState extends ConsumerState<_QueueList> {
                 padding: const EdgeInsets.only(top: AppSpace.x10),
                 child: MessageView(
                   icon: switch (widget.queue) {
-                    HospitalQueue.toHandle => PhosphorIconsLight.bellSimple,
-                    HospitalQueue.ongoing => PhosphorIconsLight.ambulance,
-                    HospitalQueue.closed => PhosphorIconsLight.archive,
+                    HospitalQueue.toHandle => Icons.notifications_none_rounded,
+                    HospitalQueue.ongoing => Icons.airport_shuttle_outlined,
+                    HospitalQueue.closed => Icons.archive_outlined,
                   },
                   title: switch (widget.queue) {
                     HospitalQueue.toHandle => l.hospitalEmptyToHandle,

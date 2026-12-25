@@ -41,8 +41,8 @@ class AmbulanceImage extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: dark
-                    ? const [Color(0xff30445e), Color(0xff182433)]
-                    : const [Color(0xfff3f8fe), Color(0xffdbeaf7)],
+                    ? const [Color(0xff33302f), Color(0xff222222)]
+                    : const [Color(0xfffff7f4), Color(0xffffe4dc)],
               ),
       ),
       child: Image.asset(

@@ -1,25 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/constants/emergency_numbers.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/services/dialer.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../auth/presentation/account_menu.dart';
-import '../../../auth/presentation/session_controller.dart';
 import '../../domain/entities/sos_request.dart';
 import '../controllers/sos_location_controller.dart';
 import '../providers/sos_providers.dart';
 import '../sos_paths.dart';
 import '../widgets/location_status_card.dart';
-import '../widgets/sos_button.dart';
 import '../widgets/sos_request_tile.dart';
 import '../widgets/sos_status_style.dart';
 
@@ -31,12 +28,12 @@ class SosHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final c = context.colors;
-    final user = ref.watch(sessionControllerProvider).value;
     final location = ref.watch(sosLocationControllerProvider);
     final locationCtrl = ref.read(sosLocationControllerProvider.notifier);
 
     return Scaffold(
       body: SafeArea(
+        top: false,
         child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(latestSosProvider);
@@ -45,29 +42,22 @@ class SosHomeScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: AppSpace.x10),
             children: [
+              ModuleHeader(
+                title: 'SOS et historique',
+                subtitle: 'Votre position part à l’hôpital, qui vous répond ici.',
+                actions: const [AccountMenuButton()],
+              ),
               ContentFrame(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: AppSpace.x4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            user == null ? '' : l.sosHomeGreeting(user.firstName),
-                            style: context.text.bodyMedium,
-                          ),
-                        ),
-                        const AccountMenuButton(),
-                      ],
+                    const SizedBox(height: AppSpace.x5),
+                    AppButton(
+                      label: 'Prévenir l’hôpital',
+                      icon: Icons.emergency_share_rounded,
+                      onPressed: () => context.push(SosPaths.review),
                     ),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(l.sosHomeTitle, style: context.text.headlineLarge),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(l.sosHomeSubtitle, style: context.text.bodyMedium),
-                    const SizedBox(height: AppSpace.x4),
-                    Center(child: SosButton(onPressed: () => context.push(SosPaths.review))),
-                    const SizedBox(height: AppSpace.x4),
+                    const SizedBox(height: AppSpace.x6),
                     SectionLabel(l.locationTitle),
                     LocationStatusCard(
                       state: location,
@@ -84,7 +74,7 @@ class SosHomeScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: _ShortcutTile(
-                            icon: PhosphorIconsLight.clockCounterClockwise,
+                            icon: Icons.history_rounded,
                             title: l.homeHistory,
                             subtitle: l.homeHistoryHint,
                             onTap: () => context.push(SosPaths.history),
@@ -93,7 +83,7 @@ class SosHomeScreen extends ConsumerWidget {
                         const SizedBox(width: AppSpace.x3),
                         Expanded(
                           child: _ShortcutTile(
-                            icon: PhosphorIconsLight.phoneCall,
+                            icon: Icons.phone_in_talk_outlined,
                             title: l.homeCall(EmergencyNumbers.samu),
                             subtitle: l.homeCallHint,
                             iconColor: c.danger,
@@ -126,7 +116,7 @@ class _LatestRequestCard extends ConsumerWidget {
         child: Row(
           children: [
             IconBadge(
-              icon: PhosphorIconsLight.tray,
+              icon: Icons.inbox_outlined,
               background: context.colors.surfaceSunken,
               foreground: context.colors.inkMuted,
             ),

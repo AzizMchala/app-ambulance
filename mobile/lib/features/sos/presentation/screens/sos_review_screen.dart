@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/constants/emergency_numbers.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/services/dialer.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../domain/entities/sos_draft.dart';
 import '../../domain/usecases/build_sos_draft.dart';
 import '../../domain/usecases/get_sos_location.dart';
@@ -158,7 +157,7 @@ class _SosReviewScreenState extends ConsumerState<SosReviewScreen> {
                       labelText: l.reviewAddressLabel,
                       hintText: usableCoordinates ? l.reviewAddressHintGps : l.reviewAddressHintRequired,
                       errorText: _issueText(l),
-                      prefixIcon: const Icon(PhosphorIconsLight.mapPinLine),
+                      prefixIcon: const Icon(Icons.pin_drop_outlined),
                     ),
                   ),
                   if (!usableCoordinates && !locating) ...[
@@ -185,7 +184,7 @@ class _SosReviewScreenState extends ConsumerState<SosReviewScreen> {
             listenable: _address,
             builder: (context, _) => AppButton(
               label: sending ? l.reviewSending : l.reviewSend,
-              icon: PhosphorIconsFill.siren,
+              icon: Icons.emergency_rounded,
               variant: AppButtonVariant.danger,
               loading: sending,
               // Pendant la recherche GPS, l'envoi reste possible dès qu'une adresse est saisie.
@@ -274,7 +273,7 @@ class _SendFailure extends ConsumerWidget {
           if (offline)
             AppButton(
               label: l.homeCall(EmergencyNumbers.samu),
-              icon: PhosphorIconsLight.phoneCall,
+              icon: Icons.phone_in_talk_outlined,
               compact: true,
               expand: false,
               variant: AppButtonVariant.secondary,

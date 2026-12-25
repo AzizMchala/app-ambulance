@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
-import '../../../../shared/widgets/app_card.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/app_card.dart';
 import '../../domain/entities/appointment_time_slot.dart';
 
 class TimeSlotPicker extends StatelessWidget {

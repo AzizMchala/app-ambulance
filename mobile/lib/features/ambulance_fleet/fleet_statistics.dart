@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import '../../app/theme/app_colors.dart';
+import '../../core/theme/app_colors.dart';
 import 'fleet_visuals.dart';
 import 'mission_activity.dart';
 import 'repository.dart';
@@ -51,9 +51,9 @@ class _FleetStatisticsState extends State<FleetStatistics> {
     final visible = focus == null ? lines.take(3).toList() : [focus];
     final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = [
-      dark ? const Color(0xff80b8ff) : const Color(0xff2366cc),
-      dark ? const Color(0xff55dbb7) : const Color(0xff00836c),
-      dark ? const Color(0xffffb769) : const Color(0xffc6640d),
+      dark ? const Color(0xffff8a75) : const Color(0xffd9432c),
+      dark ? const Color(0xff5cc79a) : const Color(0xff14724f),
+      dark ? const Color(0xffe9be6c) : const Color(0xff8a5a00),
     ];
     // Garder la couleur d'un véhicule quand les trois premiers changent d'ordre.
     final keys = lines.take(3).map((line) => line.vehicle['id'] as int).toList()
@@ -95,7 +95,7 @@ class _FleetStatisticsState extends State<FleetStatistics> {
               Text(
                 headline,
                 style: const TextStyle(
-                  color: Color(0xff9af4da),
+                  color: Color(0xffffc7b8),
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),

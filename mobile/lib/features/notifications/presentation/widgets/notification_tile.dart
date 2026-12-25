@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/status_pill.dart';
+import '../../../../core/theme/app_card.dart';
+import '../../../../core/theme/status_pill.dart';
 import '../../domain/entities/app_notification.dart';
 
 class NotificationTile extends StatelessWidget {

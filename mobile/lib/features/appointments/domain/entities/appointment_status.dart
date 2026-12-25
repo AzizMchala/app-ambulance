@@ -1,4 +1,4 @@
-import '../../../../shared/widgets/status_pill.dart';
+import '../../../../core/theme/status_pill.dart';
 
 /// Statuts possibles d'un rendez-vous hospitalier.
 enum AppointmentStatus {

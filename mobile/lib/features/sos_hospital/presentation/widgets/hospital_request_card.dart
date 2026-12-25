@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../sos/domain/entities/sos_location.dart';
 import '../../../sos/domain/entities/sos_status.dart';
 import '../../../sos/presentation/widgets/sos_request_tile.dart';
@@ -70,7 +69,7 @@ class HospitalRequestCard extends StatelessWidget {
                       const SizedBox(height: AppSpace.x2),
                       Row(
                         children: [
-                          Icon(source?.icon ?? PhosphorIconsLight.mapPin, size: 16, color: c.inkMuted),
+                          Icon(source?.icon ?? Icons.location_on_outlined, size: 16, color: c.inkMuted),
                           const SizedBox(width: AppSpace.x1),
                           Expanded(
                             child: Text(

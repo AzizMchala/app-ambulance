@@ -1,8 +1,7 @@
-import 'package:flutter/widgets.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/status_pill.dart';
+import '../../../../core/theme/status_pill.dart';
 import '../../domain/entities/sos_location.dart';
 import '../../domain/entities/sos_status.dart';
 
@@ -37,13 +36,13 @@ extension SosStatusStyle on SosStatus {
   };
 
   IconData get icon => switch (this) {
-    SosStatus.pending => PhosphorIconsLight.hourglassMedium,
-    SosStatus.accepted => PhosphorIconsLight.checkCircle,
-    SosStatus.inProgress => PhosphorIconsLight.ambulance,
-    SosStatus.completed => PhosphorIconsLight.sealCheck,
-    SosStatus.rejected => PhosphorIconsLight.xCircle,
-    SosStatus.cancelled => PhosphorIconsLight.prohibit,
-    SosStatus.unknown => PhosphorIconsLight.question,
+    SosStatus.pending => Icons.hourglass_empty_rounded,
+    SosStatus.accepted => Icons.check_circle_outline_rounded,
+    SosStatus.inProgress => Icons.airport_shuttle_outlined,
+    SosStatus.completed => Icons.verified_outlined,
+    SosStatus.rejected => Icons.cancel_outlined,
+    SosStatus.cancelled => Icons.block_rounded,
+    SosStatus.unknown => Icons.help_outline_rounded,
   };
 }
 
@@ -55,8 +54,8 @@ extension LocationSourceStyle on LocationSource {
   };
 
   IconData get icon => switch (this) {
-    LocationSource.gps => PhosphorIconsLight.crosshair,
-    LocationSource.lastKnown => PhosphorIconsLight.clockCounterClockwise,
-    LocationSource.manual => PhosphorIconsLight.mapPinLine,
+    LocationSource.gps => Icons.my_location_rounded,
+    LocationSource.lastKnown => Icons.history_rounded,
+    LocationSource.manual => Icons.pin_drop_outlined,
   };
 }

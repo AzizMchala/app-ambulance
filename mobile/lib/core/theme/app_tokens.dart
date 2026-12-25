@@ -30,12 +30,14 @@ abstract final class AppSize {
   static const double button = 56;
   static const double field = 56;
   static const double contentMax = 560;
+  static const double sosButton = 208;
 }
 
 abstract final class AppMotion {
   static const Duration fast = Duration(milliseconds: 140);
   static const Duration normal = Duration(milliseconds: 280);
   static const Duration slow = Duration(milliseconds: 440);
+  static const Duration breathe = Duration(milliseconds: 2400);
 
   static const Curve standard = Cubic(0.22, 1, 0.36, 1);
   static const Curve exit = Cubic(0.4, 0, 1, 1);

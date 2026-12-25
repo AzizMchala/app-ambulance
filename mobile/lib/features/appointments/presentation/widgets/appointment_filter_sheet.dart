@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/widgets/app_button.dart';
+import '../../../../core/theme/app_button.dart';
 import '../../domain/entities/appointment_filter_query.dart';
 import '../../domain/entities/appointment_status.dart';
 import '../../domain/entities/hospital.dart';

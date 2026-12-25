@@ -1,5 +1,5 @@
 name: urgences_medicales
-description: "Application de gestion des urgences médicales — Module E1 : Profil patient et contacts d'urgence."
+description: "NAJD'ALERTE : urgences, rendez-vous, rappels et ambulances en Tunisie."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -21,6 +21,19 @@ dependencies:
   proximity_sensor: ^2.0.0
   google_sign_in: 6.2.2
   local_auth: ^3.0.4
+  geolocator: ^14.0.1
+  permission_handler: ^12.0.1
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  sensors_plus: ^7.1.1
+  flutter_tts: ^4.2.5
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.5.1
+  light: ^4.0.0
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:
@@ -33,6 +46,8 @@ flutter:
   generate: true
   assets:
     - assets/images/
+    - assets/maps/
+    - assets/vehicles/
   fonts:
     - family: BricolageGrotesque
       fonts:

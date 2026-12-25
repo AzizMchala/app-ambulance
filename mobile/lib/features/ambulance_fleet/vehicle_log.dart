@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../app/theme/app_colors.dart';
+import '../../core/theme/app_colors.dart';
 import 'repository.dart';
 import 'fleet_visuals.dart';
 import 'service_cards.dart';
@@ -193,7 +193,7 @@ class LogPage extends StatelessWidget {
               Text(
                 "${vehicle['label']} · ${vehicle['plate_number']}",
                 style: const TextStyle(
-                  color: Color(0xff96f3da),
+                  color: Color(0xffffc7b8),
                   fontWeight: FontWeight.bold,
                 ),
               ),

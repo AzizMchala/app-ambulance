@@ -1,12 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:urgences_medicales/app/theme/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../controllers/sos_location_controller.dart';
 import 'location_map.dart';
 
@@ -42,13 +41,13 @@ class LocationStatusCard extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: switch (state) {
           LocationChecking() => _Header(
-            icon: PhosphorIconsLight.crosshair,
+            icon: Icons.my_location_rounded,
             tone: StatusTone.neutral,
             title: l.locationChecking,
             busy: true,
           ),
           LocationAcquiring() => _Header(
-            icon: PhosphorIconsLight.crosshair,
+            icon: Icons.my_location_rounded,
             tone: StatusTone.info,
             title: l.locationAcquiring,
             busy: true,
@@ -57,7 +56,7 @@ class LocationStatusCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Header(
-                icon: reading.isStale ? PhosphorIconsLight.clockCounterClockwise : PhosphorIconsLight.crosshair,
+                icon: reading.isStale ? Icons.history_rounded : Icons.my_location_rounded,
                 tone: reading.isStale ? StatusTone.warning : StatusTone.success,
                 title: reading.isStale ? l.locationStale : l.locationReady,
                 subtitle: reading.isStale
@@ -66,7 +65,7 @@ class LocationStatusCard extends StatelessWidget {
                 trailing: IconButton(
                   tooltip: l.locationActionRefresh,
                   onPressed: onRetry,
-                  icon: Icon(PhosphorIconsLight.arrowClockwise, color: c.inkSoft),
+                  icon: Icon(Icons.refresh_rounded, color: c.inkSoft),
                 ),
               ),
               if (showMap) ...[
@@ -106,14 +105,14 @@ class LocationStatusCard extends StatelessWidget {
         l.locationServiceOffHint,
         l.locationActionEnable,
         onOpenSettings,
-        PhosphorIconsLight.gpsSlash,
+        Icons.location_disabled_rounded,
       ),
       LocationProblem.permissionNeeded => (
         l.locationPermissionNeeded,
         l.locationPermissionNeededHint,
         l.locationActionAllow,
         onAllow,
-        PhosphorIconsLight.mapPin,
+        Icons.location_on_outlined,
       ),
       LocationProblem.permissionDeniedForever => (
         l.locationPermissionDenied,
@@ -121,21 +120,21 @@ class LocationStatusCard extends StatelessWidget {
         // Le navigateur n'a pas d'écran de réglages ouvrable : on propose un nouvel essai.
         kIsWeb ? l.locationActionRetry : l.locationActionSettings,
         kIsWeb ? onRetry : onOpenSettings,
-        PhosphorIconsLight.lockKey,
+        Icons.lock_outline_rounded,
       ),
       LocationProblem.timeout => (
         l.locationTimeout,
         l.locationTimeoutHint,
         l.locationActionRetry,
         onRetry,
-        PhosphorIconsLight.cellSignalSlash,
+        Icons.signal_cellular_off_rounded,
       ),
       LocationProblem.unavailable => (
         l.locationError,
         l.locationErrorHint,
         l.locationActionRetry,
         onRetry,
-        PhosphorIconsLight.warningCircle,
+        Icons.error_outline_rounded,
       ),
     };
     return _Header(

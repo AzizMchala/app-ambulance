@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/page_result.dart';
-import '../../../../shared/widgets/widgets.dart';
+import '../../../../core/theme/widgets.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../domain/entities/appointment.dart';
 import '../../domain/entities/appointment_status.dart';
+import '../appointments_paths.dart';
 import '../controllers/hospital_new_requests_controller.dart';
 import '../widgets/appointment_filter_sheet.dart';
 import '../widgets/appointment_search_bar.dart';
 import '../widgets/hospital_appointment_request_card.dart';
 
 class HospitalNewRequestsScreen extends ConsumerWidget {
-  const HospitalNewRequestsScreen({super.key, this.hospitalId});
+  const HospitalNewRequestsScreen({super.key, this.hospitalId, this.embedded = false});
+
+  /// `true` dans l'espace équipe, qui a déjà son en-tête.
+  final bool embedded;
 
   final int? hospitalId;
 
@@ -30,13 +35,12 @@ class HospitalNewRequestsScreen extends ConsumerWidget {
     final requestsAsync = ref.watch(hospitalNewRequestsControllerProvider(hospitalId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Demandes de rendez-vous'),
-        actions: const [
-          AccountMenuButton(),
-          SizedBox(width: AppSpace.x2),
-        ],
-      ),
+      appBar: embedded
+          ? null
+          : AppBar(
+              title: const Text('Demandes de rendez-vous'),
+              actions: const [AccountMenuButton(), SizedBox(width: AppSpace.x2)],
+            ),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -51,15 +55,30 @@ class HospitalNewRequestsScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      'Nouvelles demandes de RDV',
-                      style: context.text.headlineLarge,
-                    ),
-                    const SizedBox(height: AppSpace.x1),
-                    Text(
-                      'Validez ou refusez les premières demandes de rendez-vous soumises par les patients.',
-                      style: context.text.bodyMedium,
+                    const SizedBox(height: AppSpace.x5),
+                    Text('Demandes de rendez-vous', style: context.text.headlineMedium),
+                    const SizedBox(height: AppSpace.x3),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final (label, icon, path) in const [
+                            ('Scanner un pass', Icons.qr_code_scanner_rounded, AppointmentsPaths.scanQr),
+                            ('Modifications', Icons.edit_calendar_outlined, AppointmentsPaths.hospitalModifications),
+                            ('Horaires', Icons.schedule_rounded, AppointmentsPaths.hospitalSchedule),
+                            ('Statistiques', Icons.bar_chart_rounded, AppointmentsPaths.hospitalStatistics),
+                            ('Tous', Icons.list_alt_rounded, AppointmentsPaths.hospitalSearch),
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(right: AppSpace.x2),
+                              child: ActionChip(
+                                avatar: Icon(icon, size: 18, color: context.colors.action),
+                                label: Text(label),
+                                onPressed: () => context.push(path),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: AppSpace.x4),
 
@@ -195,20 +214,13 @@ class HospitalNewRequestsScreen extends ConsumerWidget {
                       status: AppointmentStatus.confirmed,
                     );
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Rendez-vous accepté avec succès ! Pass QR généré.'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
+                  AppFeedback.toast(context, 'Rendez-vous accepté avec succès ! Pass QR généré.');
                 }
               } catch (e) {
                 if (context.mounted) {
                   final l = AppLocalizations.of(context);
                   final msg = failureMessage(l, e is AppFailure ? e : UnexpectedFailure(e));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(msg), backgroundColor: Colors.red),
-                  );
+                  AppFeedback.toast(context, msg, error: true);
                 }
               }
             },
@@ -222,20 +234,13 @@ class HospitalNewRequestsScreen extends ConsumerWidget {
                       message: reason,
                     );
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Demande de rendez-vous refusée.'),
-                      backgroundColor: Colors.orange,
-                    ),
-                  );
+                  AppFeedback.toast(context, 'Demande de rendez-vous refusée.');
                 }
               } catch (e) {
                 if (context.mounted) {
                   final l = AppLocalizations.of(context);
                   final msg = failureMessage(l, e is AppFailure ? e : UnexpectedFailure(e));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(msg), backgroundColor: Colors.red),
-                  );
+                  AppFeedback.toast(context, msg, error: true);
                 }
               }
             },

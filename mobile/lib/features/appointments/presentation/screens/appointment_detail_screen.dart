@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/widgets.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/content_frame.dart';
-import '../../../../shared/widgets/state_views.dart';
-import '../../../../shared/widgets/status_pill.dart';
+import '../../../../core/theme/app_button.dart';
+import '../../../../core/theme/app_card.dart';
+import '../../../../core/theme/content_frame.dart';
+import '../../../../core/theme/state_views.dart';
+import '../../../../core/theme/status_pill.dart';
 import '../../domain/entities/appointment.dart';
 import '../appointments_paths.dart';
 import '../controllers/appointment_detail_controller.dart';
@@ -170,7 +170,7 @@ class AppointmentDetailScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
-                      PhosphorIconsLight.chatTeardropText,
+                      Icons.chat_bubble_outline_rounded,
                       color: appointment.decisionMessage != null ? c.action : c.inkMuted,
                       size: 24,
                     ),
@@ -197,7 +197,7 @@ class AppointmentDetailScreen extends ConsumerWidget {
               if (appointment.isCancellable) ...[
                 AppButton(
                   label: 'Demander une modification',
-                  icon: PhosphorIconsLight.pencilSimpleLine,
+                  icon: Icons.edit_outlined,
                   variant: AppButtonVariant.primary,
                   onPressed: () => context.push(AppointmentsPaths.requestModification(appointment.id)),
                 ),
@@ -207,7 +207,7 @@ class AppointmentDetailScreen extends ConsumerWidget {
               if (appointment.isEditable) ...[
                 AppButton(
                   label: 'Modification rapide (Directe)',
-                  icon: PhosphorIconsLight.pencilSimple,
+                  icon: Icons.edit_outlined,
                   variant: AppButtonVariant.secondary,
                   onPressed: () => context.push(AppointmentsPaths.edit(appointment.id)),
                 ),
@@ -217,7 +217,7 @@ class AppointmentDetailScreen extends ConsumerWidget {
               if (appointment.isCancellable) ...[
                 AppButton(
                   label: 'Annuler ce rendez-vous',
-                  icon: PhosphorIconsLight.xCircle,
+                  icon: Icons.cancel_outlined,
                   variant: AppButtonVariant.danger,
                   onPressed: () async {
                     final confirm = await CancelAppointmentDialog.show(
@@ -232,26 +232,11 @@ class AppointmentDetailScreen extends ConsumerWidget {
                                 appointmentDetailControllerProvider(appointmentId).notifier)
                             .cancelAppointment();
                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Le rendez-vous a été annulé.'),
-                              backgroundColor: Colors.orange,
-                            ),
-                          );
+                          AppFeedback.toast(context, 'Le rendez-vous a été annulé.');
                         }
                       } catch (e) {
                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                failureMessage(
-                                  l,
-                                  e is AppFailure ? e : UnexpectedFailure(e),
-                                ),
-                              ),
-                              backgroundColor: c.danger,
-                            ),
-                          );
+                          AppFeedback.toast(context, failureMessage(l, e is AppFailure ? e : UnexpectedFailure(e)), error: true);
                         }
                       }
                     }

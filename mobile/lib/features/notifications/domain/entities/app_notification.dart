@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
-import '../../../../shared/widgets/status_pill.dart';
+import '../../../../core/theme/status_pill.dart';
 
 enum NotificationType {
   accepted('ACCEPTED'),
@@ -32,12 +31,12 @@ enum NotificationType {
       };
 
   IconData get icon => switch (this) {
-        NotificationType.accepted => PhosphorIconsLight.checkCircle,
-        NotificationType.rejected => PhosphorIconsLight.xCircle,
-        NotificationType.reminder24h => PhosphorIconsLight.clock,
-        NotificationType.reminder1h => PhosphorIconsLight.bell,
-        NotificationType.modificationApproved => PhosphorIconsLight.gitDiff,
-        NotificationType.modificationRejected => PhosphorIconsLight.x,
+        NotificationType.accepted => Icons.check_circle_outline_rounded,
+        NotificationType.rejected => Icons.cancel_outlined,
+        NotificationType.reminder24h => Icons.schedule_rounded,
+        NotificationType.reminder1h => Icons.notifications_none_rounded,
+        NotificationType.modificationApproved => Icons.edit_calendar_outlined,
+        NotificationType.modificationRejected => Icons.close_rounded,
       };
 }
 

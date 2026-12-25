@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/page_result.dart';
-import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/content_frame.dart';
-import '../../../../shared/widgets/state_views.dart';
+import '../../../../core/theme/app_button.dart';
+import '../../../../core/theme/app_card.dart';
+import '../../../../core/theme/content_frame.dart';
+import '../../../../core/theme/module_header.dart';
+import '../../../../core/theme/state_views.dart';
 import '../../../auth/presentation/account_menu.dart';
 import '../../domain/entities/appointment.dart';
 import '../../domain/entities/appointment_filter_query.dart';
@@ -37,15 +37,8 @@ class AppointmentHomeScreen extends ConsumerWidget {
     final listAsync = ref.watch(appointmentListControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mes rendez-vous'),
-        actions: const [
-          NotificationBellButton(),
-          AccountMenuButton(),
-          SizedBox(width: AppSpace.x2),
-        ],
-      ),
       body: SafeArea(
+        top: false,
         child: RefreshIndicator(
           onRefresh: () async {
             await ref.read(appointmentListControllerProvider.notifier).refresh();
@@ -53,44 +46,30 @@ class AppointmentHomeScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: AppSpace.x10),
             children: [
+              const ModuleHeader(
+                title: 'Mes rendez-vous',
+                subtitle: 'Demandez un créneau et suivez la réponse de l’hôpital.',
+                actions: [NotificationBellButton(), AccountMenuButton()],
+              ),
               ContentFrame(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      'Gestion des rendez-vous',
-                      style: context.text.headlineLarge,
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      'Consultez vos demandes, recherchez un rendez-vous ou gérez vos rendez-vous confirmés.',
-                      style: context.text.bodyMedium,
-                    ),
-                    const SizedBox(height: AppSpace.x4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppButton(
-                            label: 'Prendre un rendez-vous',
-                            icon: PhosphorIconsLight.calendarPlus,
-                            onPressed: () => context.push(AppointmentsPaths.create),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpace.x3),
-                        Expanded(
-                          child: AppButton(
-                            label: 'Mes modifications',
-                            icon: PhosphorIconsLight.gitDiff,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: () => context.push(AppointmentsPaths.myModifications),
-                          ),
-                        ),
-                      ],
-                    ),
                     const SizedBox(height: AppSpace.x5),
+                    AppButton(
+                      label: 'Prendre un rendez-vous',
+                      icon: Icons.edit_calendar_outlined,
+                      onPressed: () => context.push(AppointmentsPaths.create),
+                    ),
+                    const SizedBox(height: AppSpace.x2),
+                    AppButton(
+                      label: 'Mes demandes de modification',
+                      variant: AppButtonVariant.ghost,
+                      onPressed: () => context.push(AppointmentsPaths.myModifications),
+                    ),
+                    const SizedBox(height: AppSpace.x3),
 
-                    // Barre de recherche avec débogage et bouton de filtres
+                    // Recherche et filtres
                     AppointmentSearchBar(
                       initialQuery: filterQuery.search,
                       activeFilterCount: filterQuery.activeFilterCount,
@@ -196,7 +175,7 @@ class AppointmentHomeScreen extends ConsumerWidget {
         child: Column(
           children: [
             IconBadge(
-              icon: PhosphorIconsLight.magnifyingGlass,
+              icon: Icons.search_rounded,
               background: context.colors.surfaceSunken,
               foreground: context.colors.inkMuted,
               size: 56,

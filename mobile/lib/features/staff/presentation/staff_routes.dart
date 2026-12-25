@@ -6,6 +6,6 @@ import 'staff_paths.dart';
 final List<GoRoute> staffRoutes = [
   GoRoute(
     path: StaffPaths.home,
-    builder: (context, state) => const StaffShellScreen(),
+    builder: (context, state) => StaffShellScreen(tab: state.uri.queryParameters['tab']),
   ),
 ];
