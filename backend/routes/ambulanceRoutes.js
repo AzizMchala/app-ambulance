@@ -1,25 +1,14 @@
 const express = require('express');
-const router = express.Router();
+const fleet = require('../services/fleetService');
 const { requireAuth, requireRole } = require('../middlewares/authMiddleware');
 
-// Espace réservé au Module E3 (Gestion des ambulances) — strictement interdit aux PATIENT.
+// Module E3 — strictement interdit aux PATIENT. La gestion du parc passe par /api/fleet.
+const router = express.Router();
 router.use(requireAuth, requireRole('RESPONDER', 'PARAMEDIC', 'ADMIN'));
 
-router.get('/', (req, res) => {
-  res.status(200).json({
-    module: 'E3',
-    name: 'Gestion des ambulances',
-    status: 'PLACEHOLDER_READY',
-    items: []
-  });
-});
-
-router.post('/', (req, res) => {
-  res.status(501).json({
-    status: 501,
-    code: 'MODULE_NOT_IMPLEMENTED',
-    message: 'Emplacement réservé au module E3 (Gestion des ambulances).'
-  });
+router.get('/', async (req, res) => {
+  const { vehicles } = await fleet.snapshot(req.user);
+  res.json({ module: 'E3', name: 'Gestion des ambulances', status: 'READY', items: vehicles });
 });
 
 module.exports = router;

@@ -1,4 +1,4 @@
-const { Sequelize, QueryTypes } = require('sequelize');
+const { Sequelize } = require('sequelize');
 const pg = require('pg');
 
 // BIGINT (identifiants, COUNT) en nombre JavaScript et DATE en texte AAAA-MM-JJ, sans décalage horaire.
@@ -18,13 +18,44 @@ const sequelize = new Sequelize(process.env.DATABASE_URL || DEFAULT_URL, {
   define: { underscored: true, timestamps: true }
 });
 
-/** Lignes d'une requête SQL paramétrée ($1, $2…). Jamais de valeur concaténée dans le texte SQL. */
-async function rows(sql, bind = [], transaction = undefined) {
-  return sequelize.query(sql, { bind, transaction, type: QueryTypes.SELECT });
+class Sql {
+  constructor(strings, values) {
+    this.strings = strings;
+    this.values = values;
+  }
+
+  /** Texte avec $1, $2… et valeurs liées. Un fragment sql`…` imbriqué est aplati. */
+  compile(bind = []) {
+    let text = this.strings[0];
+    this.values.forEach((value, index) => {
+      text += value instanceof Sql ? value.compile(bind).text : `$${bind.push(value ?? null)}`;
+      text += this.strings[index + 1];
+    });
+    return { text, bind };
+  }
 }
 
-async function row(sql, bind = [], transaction = undefined) {
-  return (await rows(sql, bind, transaction))[0] ?? null;
+/** Requête SQL paramétrée : chaque ${valeur} devient un paramètre lié, jamais du texte SQL. */
+const sql = (strings, ...values) => new Sql(strings, values);
+
+function connection(transaction) {
+  async function execute(strings, values) {
+    const { text, bind } = new Sql(strings, values).compile();
+    const [found, result] = await sequelize.query(text, { bind, transaction });
+    return { rows: found, count: result?.rowCount ?? 0 };
+  }
+  return {
+    transaction,
+    rows: async (strings, ...values) => (await execute(strings, values)).rows,
+    one: async (strings, ...values) => (await execute(strings, values)).rows[0] ?? null,
+    /** Nombre de lignes modifiées. */
+    run: async (strings, ...values) => (await execute(strings, values)).count
+  };
 }
 
-module.exports = { sequelize, rows, row, transaction: (work) => sequelize.transaction(work) };
+const db = connection(undefined);
+
+/** Exécute `work(db)` dans une transaction : tout est enregistré, ou rien. */
+const inTransaction = (work) => sequelize.transaction((transaction) => work(connection(transaction)));
+
+module.exports = { sequelize, sql, db, inTransaction };

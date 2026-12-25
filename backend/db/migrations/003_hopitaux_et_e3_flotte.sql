@@ -120,6 +120,8 @@ CREATE TABLE ambulance_missions (
     ambulance_id            BIGINT      NOT NULL REFERENCES ambulances (id),
     assigned_by_user_id     BIGINT REFERENCES users (id) ON DELETE SET NULL,
     destination_hospital_id BIGINT REFERENCES hospitals (id),
+    -- Conducteur au moment de l'affectation : c'est lui qui rédige le rapport, même après un changement d'équipe.
+    paramedic_user_id       BIGINT REFERENCES users (id) ON DELETE SET NULL,
     status                  VARCHAR(20) NOT NULL DEFAULT 'ASSIGNED',
     assigned_at             TIMESTAMPTZ NOT NULL DEFAULT now(),
     departed_at             TIMESTAMPTZ,
