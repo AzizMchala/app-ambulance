@@ -153,5 +153,5 @@ class FakeSosRepository implements SosRepository {
 class FakeSession extends SessionController {
   @override
   Future<AuthUser?> build() async =>
-      const AuthUser(id: 1, fullName: 'Aziz Mchala', email: 'aziz@test.tn', role: 'PATIENT');
+      const AuthUser(id: '1', fullName: 'Aziz Mchala', email: 'aziz@test.tn', role: 'PATIENT');
 }

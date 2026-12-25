@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:urgences_medicales/core/errors/app_failure.dart';
 import 'package:urgences_medicales/features/appointments/data/datasources/appointment_remote_data_source.dart';
-import 'package:urgences_medicales/features/appointments/data/repositories/appointment_repository_impl.dart';
+import '../../support/fake_appointment_repository.dart';
 import 'package:urgences_medicales/features/appointments/domain/entities/appointment.dart';
 import 'package:urgences_medicales/features/appointments/domain/entities/appointment_draft.dart';
 import 'package:urgences_medicales/features/appointments/domain/entities/appointment_filter_query.dart';
@@ -138,7 +138,7 @@ void main() {
   late AppointmentRepository repo;
 
   setUp(() {
-    repo = AppointmentRepositoryImpl(FakeAppointmentRemoteDataSource(), useMockFallback: true);
+    repo = FakeAppointmentRepository(FakeAppointmentRemoteDataSource(), useMockFallback: true);
   });
 
   group('GetAppointments & GetHospitals', () {

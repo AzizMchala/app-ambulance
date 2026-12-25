@@ -75,7 +75,7 @@ HospitalSosItem hospitalItem(int id, SosStatus status, {String name = 'Sami Ben 
 class _ResponderSession extends SessionController {
   @override
   Future<AuthUser?> build() async =>
-      const AuthUser(id: 2, fullName: 'Équipe de régulation', email: 'hopital@test.tn', role: 'RESPONDER');
+      const AuthUser(id: '2', fullName: 'Équipe de régulation', email: 'hopital@test.tn', role: 'RESPONDER');
 }
 
 Future<void> settle(WidgetTester tester) async {

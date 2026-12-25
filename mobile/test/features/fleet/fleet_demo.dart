@@ -2,17 +2,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'app/app.dart';
-import 'app/router/app_router.dart';
-import 'features/ambulance_fleet/fleet_screen.dart';
-import 'features/ambulance_fleet/repository.dart';
-import 'features/auth/domain/auth_user.dart';
-import 'features/auth/presentation/session_controller.dart';
+import 'package:urgences_medicales/app/app.dart';
+import 'package:urgences_medicales/app/router/app_router.dart';
+import 'package:urgences_medicales/features/ambulance_fleet/fleet_screen.dart';
+import 'package:urgences_medicales/features/ambulance_fleet/repository.dart';
+import 'package:urgences_medicales/features/auth/domain/auth_user.dart';
+import 'package:urgences_medicales/features/auth/presentation/session_controller.dart';
 
 class DemoSession extends SessionController {
   @override
   Future<AuthUser?> build() async => const AuthUser(
-    id: 1,
+    id: '1',
     fullName: 'Démo hors ligne',
     email: 'demo@example.test',
     role: 'RESPONDER',

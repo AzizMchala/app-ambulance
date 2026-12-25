@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:urgences_medicales/app/router/app_router.dart';
 import 'package:urgences_medicales/core/theme/app_theme.dart';
 import 'package:urgences_medicales/features/admin/data/admin_repository.dart';
 import 'package:urgences_medicales/features/admin/domain/staff_member.dart';
+import 'package:urgences_medicales/features/ambulance_fleet/repository.dart';
 import 'package:urgences_medicales/features/auth/domain/auth_user.dart';
 import 'package:urgences_medicales/features/auth/presentation/session_controller.dart';
 import 'package:urgences_medicales/features/profile/domain/patient_profile.dart';
@@ -102,14 +104,28 @@ class _FakeAdminRepository extends AdminRepository {
   }
 }
 
+class _EmptyFleet implements FleetRepository {
+  @override
+  Future<Item> read() async => {
+    'admin': false,
+    'dispatcher': false,
+    for (final key in ['vehicles', 'profiles', 'missions', 'teams', 'requests', 'equipment', 'slots']) key: <dynamic>[],
+  };
+
+  @override
+  Future<int> send(String action, Item body) => throw UnimplementedError();
+}
+
 Widget _buildRouterApp({
   required AuthUser user,
   _FakeAdminRepository? adminRepo,
+  FleetRepository? fleet,
 }) {
   return ProviderScope(
     overrides: [
       sessionControllerProvider.overrideWith(() => _RoleSession(user)),
       profileRepositoryProvider.overrideWithValue(_StubProfileRepo()),
+      if (fleet != null) fleetRepository.overrideWithValue(fleet),
       if (adminRepo != null) adminRepositoryProvider.overrideWithValue(adminRepo),
     ],
     child: Consumer(
@@ -150,7 +166,9 @@ void main() {
     expect(find.text('Gestion des ambulances'), findsNothing);
   });
 
-  testWidgets('Un PARAMEDIC est redirigé vers l\'espace Staff avec les placeholders E3 et E6', (tester) async {
+  testWidgets('Un PARAMEDIC ouvre son ambulance (E3) puis ses rapports (E6), sans les SOS ni les rendez-vous', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
 
@@ -161,19 +179,34 @@ void main() {
       role: 'PARAMEDIC',
     );
 
-    await tester.pumpWidget(_buildRouterApp(user: staff));
+    await tester.pumpWidget(_buildRouterApp(user: staff, fleet: _EmptyFleet()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Module E3'), findsOneWidget);
-    expect(find.text('Gestion des ambulances'), findsOneWidget);
-    expect(find.text('Capteur prévu : Magnétomètre'), findsOneWidget);
+    expect(find.text('Bonjour Karim'), findsOneWidget);
+    expect(find.text('Mon ambulance'), findsWidgets);
+    expect(find.text('Aucun véhicule affecté.'), findsOneWidget);
+    expect(find.text('Rendez-vous'), findsNothing);
+    expect(find.text('SOS'), findsNothing);
 
-    await tester.tap(find.text('Équipe & Rapport (E6)'));
+    await tester.tap(find.text('Équipe et rapports'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Rapports'), findsOneWidget);
+    expect(find.text('Équipages'), findsOneWidget);
+  });
+
+  testWidgets('Les espaces des autres rôles renvoient à l’accueil du rôle connecté', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    addTearDown(tester.view.reset);
+    const patient = AuthUser(id: 'u-pat', fullName: 'Sami Patient', email: 'sami@test.tn', role: 'PATIENT');
+    await tester.pumpWidget(_buildRouterApp(user: patient));
     await tester.pumpAndSettle();
-
-    expect(find.text('Module E6'), findsOneWidget);
-    expect(find.text("Équipe et rapport d'ambulance"), findsOneWidget);
-    expect(find.text('Capteur prévu : Gyroscope'), findsOneWidget);
+    final router = GoRouter.of(tester.element(find.text('Bonjour Sami')));
+    for (final path in ['/staff', '/admin', '/hospital', '/hospital/3', '/fleet/list', '/crew/map/1', '/reports/2']) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, '/profile', reason: path);
+    }
   });
 
   testWidgets('Un ADMIN est redirigé vers /admin et peut créer un compte employé', (tester) async {

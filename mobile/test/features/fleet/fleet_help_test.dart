@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/voice_interview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:urgences_medicales/app/theme/app_theme.dart';
+import 'package:urgences_medicales/core/theme/app_theme.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/fleet_answers.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/fleet_help.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/repository.dart';
-import 'package:urgences_medicales/fleet_demo.dart' show MemoryFleet;
+import 'fleet_demo.dart' show MemoryFleet;
 
 class ChatTestAudio implements InterviewAudio {
   final spoken = <String>[];

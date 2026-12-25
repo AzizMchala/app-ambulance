@@ -1,9 +1,9 @@
 import 'package:urgences_medicales/core/utils/formatters.dart';
 import 'dart:async';
 import 'package:go_router/go_router.dart';
-import 'package:urgences_medicales/fleet_demo.dart' show MemoryFleet;
-import 'package:urgences_medicales/app/theme/app_theme.dart';
-import 'package:urgences_medicales/app/theme/app_colors.dart';
+import 'fleet_demo.dart' show MemoryFleet;
+import 'package:urgences_medicales/core/theme/app_theme.dart';
+import 'package:urgences_medicales/core/theme/app_colors.dart';
 import 'package:urgences_medicales/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

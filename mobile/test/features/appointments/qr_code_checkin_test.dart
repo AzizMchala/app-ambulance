@@ -3,10 +3,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:urgences_medicales/app/theme/app_theme.dart';
+import 'package:urgences_medicales/core/theme/app_theme.dart';
 import 'package:urgences_medicales/core/errors/app_failure.dart';
 import 'package:urgences_medicales/core/services/location_service.dart';
-import 'package:urgences_medicales/features/appointments/data/repositories/appointment_repository_impl.dart';
+import '../../support/fake_appointment_repository.dart';
 import 'package:urgences_medicales/features/appointments/domain/repositories/appointment_repository.dart';
 import 'package:urgences_medicales/features/appointments/presentation/providers/appointment_providers.dart';
 import 'package:urgences_medicales/features/appointments/presentation/widgets/appointment_qr_card.dart';
@@ -21,7 +21,7 @@ import 'appointment_domain_test.dart';
 class _PatientSession extends SessionController {
   @override
   Future<AuthUser?> build() async =>
-      const AuthUser(id: 1, fullName: 'Aziz Patient', email: 'aziz@test.tn', role: 'PATIENT');
+      const AuthUser(id: '1', fullName: 'Aziz Patient', email: 'aziz@test.tn', role: 'PATIENT');
 }
 
 Future<void> settle(WidgetTester tester) async {
@@ -36,7 +36,7 @@ void main() {
   late AppointmentRepository repo;
 
   setUp(() {
-    repo = AppointmentRepositoryImpl(FakeAppointmentRemoteDataSource(), useMockFallback: true);
+    repo = FakeAppointmentRepository(FakeAppointmentRemoteDataSource(), useMockFallback: true);
   });
 
   group('QR Code Verification & Check-in Logic', () {

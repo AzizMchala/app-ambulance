@@ -6,12 +6,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:urgences_medicales/app/theme/app_theme.dart';
+import 'package:urgences_medicales/core/theme/app_theme.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/fleet_screen.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/fleet_statistics.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/mission_activity.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/repository.dart';
-import 'package:urgences_medicales/fleet_demo.dart' show MemoryFleet;
+import 'fleet_demo.dart' show MemoryFleet;
 import 'package:urgences_medicales/l10n/app_localizations.dart';
 
 void main() {

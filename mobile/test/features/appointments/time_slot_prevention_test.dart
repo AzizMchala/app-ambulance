@@ -3,9 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:urgences_medicales/app/theme/app_theme.dart';
+import 'package:urgences_medicales/core/theme/app_theme.dart';
 import 'package:urgences_medicales/core/services/location_service.dart';
-import 'package:urgences_medicales/features/appointments/data/repositories/appointment_repository_impl.dart';
+import '../../support/fake_appointment_repository.dart';
 import 'package:urgences_medicales/features/appointments/domain/entities/appointment_draft.dart';
 import 'package:urgences_medicales/features/appointments/domain/repositories/appointment_repository.dart';
 import 'package:urgences_medicales/features/appointments/presentation/providers/appointment_providers.dart';
@@ -22,7 +22,7 @@ import 'appointment_domain_test.dart';
 class _ResponderSession extends SessionController {
   @override
   Future<AuthUser?> build() async =>
-      const AuthUser(id: 2, fullName: 'Équipe Régulation', email: 'hopital@test.tn', role: 'RESPONDER');
+      const AuthUser(id: '2', fullName: 'Équipe Régulation', email: 'hopital@test.tn', role: 'RESPONDER');
 }
 
 Future<void> settle(WidgetTester tester) async {
@@ -37,7 +37,7 @@ void main() {
   late AppointmentRepository repo;
 
   setUp(() {
-    repo = AppointmentRepositoryImpl(FakeAppointmentRemoteDataSource(), useMockFallback: true);
+    repo = FakeAppointmentRepository(FakeAppointmentRemoteDataSource(), useMockFallback: true);
   });
 
   group('Time Slots Calculation & Double Booking Prevention', () {
@@ -137,8 +137,7 @@ void main() {
     );
     await settle(tester);
 
-    expect(find.text('Configuration du planning'), findsOneWidget);
-    expect(find.text('Heures de réception'), findsOneWidget);
-    expect(find.text('Bloquer une date ou un créneau'), findsOneWidget);
+    expect(find.text('Enregistrer les horaires'), findsOneWidget);
+    expect(find.text('Fermer ce créneau'), findsOneWidget);
   });
 }

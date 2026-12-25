@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:urgences_medicales/app/theme/app_theme.dart';
+import 'package:urgences_medicales/core/theme/app_theme.dart';
 import 'package:urgences_medicales/core/errors/app_failure.dart';
 import 'package:urgences_medicales/core/services/location_service.dart';
 import 'package:urgences_medicales/features/auth/presentation/session_controller.dart';

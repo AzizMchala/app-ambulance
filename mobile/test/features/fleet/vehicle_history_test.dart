@@ -7,10 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:urgences_medicales/app/theme/app_theme.dart';
+import 'package:urgences_medicales/core/theme/app_theme.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/vehicle_history.dart';
 import 'package:urgences_medicales/features/ambulance_fleet/repository.dart';
-import 'package:urgences_medicales/fleet_demo.dart' show MemoryFleet;
+import 'fleet_demo.dart' show MemoryFleet;
 
 void main() {
   const code = '12345678-1234-4321-9123-123456789abc';

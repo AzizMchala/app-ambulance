@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:urgences_medicales/features/appointments/data/repositories/appointment_repository_impl.dart';
+import '../../support/fake_appointment_repository.dart';
 import 'package:urgences_medicales/features/appointments/domain/entities/appointment_draft.dart';
 import 'package:urgences_medicales/features/appointments/domain/entities/appointment_status.dart';
 import 'package:urgences_medicales/features/appointments/presentation/controllers/appointment_detail_controller.dart';
@@ -17,7 +17,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         appointmentRepositoryProvider.overrideWithValue(
-          AppointmentRepositoryImpl(
+          FakeAppointmentRepository(
             FakeAppointmentRemoteDataSource(),
             useMockFallback: true,
           ),
