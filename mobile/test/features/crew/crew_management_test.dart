@@ -1,47 +1,55 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dio/dio.dart';
-import 'package:projet/features/crew_management/data/repositories/crew_repository.dart';
-import 'package:projet/features/crew_management/domain/models/crew_member.dart';
+import 'package:urgences_medicales/features/crew_management/domain/crew.dart';
+import 'package:urgences_medicales/features/crew_management/domain/map_orientation.dart';
 
 void main() {
-  group('Crew Management Tests', () {
-    late CrewRepository repository;
+  test('un membre garde son ambulance entre la réponse du serveur et la mise à jour', () {
+    final member = CrewMember.fromJson(const {
+      'id': '7',
+      'firstName': 'Sami',
+      'lastName': 'Trabelsi',
+      'role': 'INFIRMIER',
+      'phone': null,
+      'email': null,
+      'qualification': 'Urgences',
+      'assignedAmbulanceId': '3',
+      'assignedAmbulanceRegistration': '200 TN 4512',
+    });
+    expect(member.role, CrewRole.nurse);
+    expect(member.isAssigned, isTrue);
+    expect(member.toJson(), containsPair('assignedAmbulanceId', '3'));
+  });
 
-    setUp(() {
-      repository = CrewRepository(Dio());
+  group('carte orientée au gyroscope', () {
+    const flat = (x: 0.0, y: 0.0, z: 9.81);
+    const second = Duration(seconds: 1);
+
+    test('téléphone à plat, un quart de tour à gauche fait tourner la carte de 90°', () {
+      final r = turnMap(0, gyro: (x: 0, y: 0, z: 1.5707963), gravity: flat, dt: second);
+      expect(r, closeTo(90, .01));
     });
 
-    test('getAllCrewMembers returns non-empty list of crew members', () async {
-      final members = await repository.getAllCrewMembers();
-      expect(members, isNotEmpty);
-      expect(members.first.firstName, equals('Jean'));
+    test('incliner le téléphone sans tourner ne bouge pas la carte', () {
+      expect(turnMap(40, gyro: (x: 2, y: 1, z: 0), gravity: flat, dt: second), closeTo(40, .01));
     });
 
-    test('CrewRole fromString parses French and English role strings correctly', () {
-      expect(CrewRole.fromString('CHAUFFEUR'), equals(CrewRole.chauffeur));
-      expect(CrewRole.fromString('Ambulancier'), equals(CrewRole.ambulancier));
-      expect(CrewRole.fromString('Infirmier'), equals(CrewRole.infirmier));
-      expect(CrewRole.fromString('MEDECIN'), equals(CrewRole.medecin));
+    test('la rotation reste entre 0 et 360°', () {
+      final r = turnMap(10, gyro: (x: 0, y: 0, z: -.5), gravity: flat, dt: second);
+      expect(r, closeTo(341.35, .1));
     });
 
-    test('assignCrewToAmbulance updates assigned members list', () async {
-      final updated = await repository.assignCrewToAmbulance('amb-101', ['cm-001', 'cm-002']);
-      expect(updated.hasAssignedTeam, isTrue);
-      expect(updated.teamCount, equals(2));
+    test('sans pesanteur mesurée, la carte ne bouge pas', () {
+      expect(turnMap(25, gyro: (x: 1, y: 1, z: 1), gravity: (x: 0, y: 0, z: 0), dt: second), 25);
     });
 
-    test('createCrewMember adds new member with active status', () async {
-      const newMember = CrewMember(
-        id: 'cm-999',
-        firstName: 'Paul',
-        lastName: 'Durand',
-        role: CrewRole.infirmier,
-        active: true,
-      );
-
-      final created = await repository.createCrewMember(newMember);
-      expect(created.firstName, equals('Paul'));
-      expect(created.role, equals(CrewRole.infirmier));
+    test('cap et direction du patient', () {
+      final east = bearing((lat: 36.8, lng: 10.18), (lat: 36.8, lng: 10.19));
+      expect(east, closeTo(90, .1));
+      expect(relativeDirection(east, 85), 'Droit devant');
+      expect(relativeDirection(east, 0), 'Sur votre droite');
+      expect(relativeDirection(east, 180), 'Sur votre gauche');
+      expect(relativeDirection(east, 270), 'Derrière vous');
+      expect(relativeDirection(5, 355), 'Droit devant');
     });
   });
 }
