@@ -6,6 +6,9 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+  errors:
+    # Flutter 3.50 annonce le déplacement de material.dart vers un paquet séparé : à migrer quand l'équipe changera de version.
+    deprecated_member_use: ignore
   language:
     strict-casts: true
     strict-inference: true

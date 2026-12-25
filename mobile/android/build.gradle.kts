@@ -22,3 +22,10 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// L'analyse lint du plugin Android appelle une méthode apparue avec Java 21 : elle plante avec Java 17.
+if (JavaVersion.current() < JavaVersion.VERSION_21) {
+    subprojects {
+        tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
+    }
+}
