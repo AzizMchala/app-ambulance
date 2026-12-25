@@ -48,12 +48,7 @@ class HospitalAppointmentSearchScreen extends ConsumerWidget {
                   children: [
                     const SizedBox(height: AppSpace.x2),
                     Text(
-                      'Recherche & Filtres Hôpital',
-                      style: context.text.headlineLarge,
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      'Recherchez par nom de patient, service médical, créneau ou statut.',
+                      'Par patient, service, créneau ou statut.',
                       style: context.text.bodyMedium,
                     ),
                     const SizedBox(height: AppSpace.x5),

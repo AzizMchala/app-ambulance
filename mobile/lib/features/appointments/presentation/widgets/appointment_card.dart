@@ -46,7 +46,7 @@ class AppointmentCard extends StatelessWidget {
                     Text(
                       appointment.hospitalName,
                       style: context.text.titleMedium,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(

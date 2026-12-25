@@ -177,7 +177,7 @@ class _AppointmentModificationRequestScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Demander une modification #${widget.appointmentId}'),
+        title: const Text('Demander une modification'),
       ),
       body: SafeArea(
         child: switch (detailAsync) {
@@ -216,19 +216,15 @@ class _AppointmentModificationRequestScreenState
             children: [
               const SizedBox(height: AppSpace.x2),
               const AmbientLightBadge(),
-              const SizedBox(height: AppSpace.x4),
 
-              Text('Demande de modification', style: context.text.headlineLarge),
-              const SizedBox(height: AppSpace.x2),
               InlineNotice(
                 tone: NoticeTone.warning,
                 message:
-                    'Cette demande sera envoyée à ${appt.hospitalName}. Votre rendez-vous d\'origine reste inchangé en attendant la décision de l\'hôpital.',
+                    'Cette demande sera envoyée à ${appt.hospitalName}. Votre rendez-vous actuel reste inchangé jusqu’à sa réponse.',
               ),
               const SizedBox(height: AppSpace.x6),
 
-              // 1. Nouvelle date
-              SectionLabel('1. Date souhaitée'),
+              SectionLabel('Date souhaitée'),
               AppCard(
                 onTap: _pickDate,
                 child: Row(
@@ -259,9 +255,8 @@ class _AppointmentModificationRequestScreenState
               ),
               const SizedBox(height: AppSpace.x6),
 
-              // 2. Créneau horaire
               SectionLabel(
-                '2. Créneau horaire souhaité',
+                'Créneau horaire souhaité',
                 trailing: _validationErrors.containsKey('timeSlot')
                     ? Text(
                         _validationErrors['timeSlot']!,
@@ -301,8 +296,7 @@ class _AppointmentModificationRequestScreenState
               ),
               const SizedBox(height: AppSpace.x6),
 
-              // 3. Motif
-              SectionLabel('3. Motif de consultation'),
+              SectionLabel('Motif de consultation'),
               TextField(
                 controller: _reasonController,
                 maxLines: 2,
@@ -313,8 +307,7 @@ class _AppointmentModificationRequestScreenState
               ),
               const SizedBox(height: AppSpace.x6),
 
-              // 4. Message d'explication pour l'hôpital
-              SectionLabel('4. Message explicatif pour l\'hôpital (Facultatif)'),
+              SectionLabel('Message explicatif pour l\'hôpital (facultatif)'),
               TextField(
                 controller: _messageController,
                 maxLines: 2,

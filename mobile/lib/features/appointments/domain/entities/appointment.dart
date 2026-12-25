@@ -20,6 +20,7 @@ class Appointment {
     this.checkedInAt,
     required this.createdAt,
     required this.updatedAt,
+    this.patientName,
   });
 
   final int id;
@@ -37,6 +38,9 @@ class Appointment {
   final DateTime? checkedInAt;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Présent seulement dans les réponses destinées à l'hôpital.
+  final String? patientName;
 
   bool get isEditable => status.isEditable;
   bool get isCancellable => status.isCancellable;
@@ -57,6 +61,7 @@ class Appointment {
     DateTime? checkedInAt,
     DateTime? createdAt,
     DateTime? updatedAt,
+    String? patientName,
   }) {
     return Appointment(
       id: id ?? this.id,
@@ -74,6 +79,7 @@ class Appointment {
       checkedInAt: checkedInAt ?? this.checkedInAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      patientName: patientName ?? this.patientName,
     );
   }
 

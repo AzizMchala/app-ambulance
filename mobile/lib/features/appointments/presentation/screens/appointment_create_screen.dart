@@ -153,21 +153,14 @@ class _AppointmentCreateScreenState extends ConsumerState<AppointmentCreateScree
                   children: [
                     const SizedBox(height: AppSpace.x2),
                     const AmbientLightBadge(),
-                    const SizedBox(height: AppSpace.x4),
                     Text(
-                      'Nouvelle demande',
-                      style: context.text.headlineLarge,
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      'Remplissez les informations ci-dessous pour effectuer votre demande auprès de l\'établissement de santé.',
+                      'L’hôpital confirme votre créneau, puis vous recevez un pass QR.',
                       style: context.text.bodyMedium,
                     ),
                     const SizedBox(height: AppSpace.x6),
 
-                    // 1. Sélection de l'hôpital
                     SectionLabel(
-                      '1. Établissement hospitalier',
+                      'Établissement hospitalier',
                       trailing: _validationErrors.containsKey('hospitalId')
                           ? Text(
                               _validationErrors['hospitalId']!,
@@ -215,8 +208,7 @@ class _AppointmentCreateScreenState extends ConsumerState<AppointmentCreateScree
                     },
                     const SizedBox(height: AppSpace.x6),
 
-                    // 2. Sélection de la date
-                    SectionLabel('2. Date du rendez-vous'),
+                    SectionLabel('Date du rendez-vous'),
                     AppCard(
                       onTap: _pickDate,
                       child: Row(
@@ -254,9 +246,8 @@ class _AppointmentCreateScreenState extends ConsumerState<AppointmentCreateScree
                     ],
                     const SizedBox(height: AppSpace.x6),
 
-                    // 3. Sélection du créneau horaire
                     SectionLabel(
-                      '3. Créneau horaire disponible',
+                      'Créneau horaire disponible',
                       trailing: _validationErrors.containsKey('timeSlot')
                           ? Text(
                               _validationErrors['timeSlot']!,
@@ -302,8 +293,7 @@ class _AppointmentCreateScreenState extends ConsumerState<AppointmentCreateScree
                       ),
                     const SizedBox(height: AppSpace.x6),
 
-                    // 4. Motif du rendez-vous
-                    SectionLabel('4. Motif de la consultation'),
+                    SectionLabel('Motif de la consultation'),
                     TextField(
                       controller: _reasonController,
                       maxLines: 3,
@@ -319,8 +309,7 @@ class _AppointmentCreateScreenState extends ConsumerState<AppointmentCreateScree
                     ),
                     const SizedBox(height: AppSpace.x6),
 
-                    // 5. Informations complémentaires
-                    SectionLabel('5. Informations complémentaires (Facultatif)'),
+                    SectionLabel('Informations complémentaires (facultatif)'),
                     TextField(
                       controller: _additionalInfoController,
                       maxLines: 2,

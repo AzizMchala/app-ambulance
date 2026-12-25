@@ -108,7 +108,7 @@ void main() {
     );
     await settle(tester);
 
-    expect(find.text('Pass QR de confirmation'), findsOneWidget);
-    expect(find.text('Présentez ce QR Code à l\'accueil de l\'hôpital lors de votre arrivée.'), findsOneWidget);
+    expect(find.text('Votre pass d’entrée'), findsOneWidget);
+    expect(find.text('À présenter à l’accueil de l’hôpital.'), findsOneWidget);
   });
 }

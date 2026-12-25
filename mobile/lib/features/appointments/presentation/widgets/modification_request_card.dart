@@ -48,13 +48,13 @@ class ModificationRequestCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      request.hospitalName,
+                      isHospitalView ? request.patientName ?? request.hospitalName : request.hospitalName,
                       style: context.text.titleMedium,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      'Demande de modification #${request.id}',
+                      'Demande n° ${request.id}',
                       style: context.text.bodySmall,
                     ),
                   ],

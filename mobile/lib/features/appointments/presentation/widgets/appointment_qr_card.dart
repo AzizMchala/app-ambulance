@@ -34,7 +34,7 @@ class AppointmentQrCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Pass QR de confirmation',
+                    'Votre pass d’entrée',
                     style: context.text.titleSmall!.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -63,7 +63,7 @@ class AppointmentQrCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Pass QR de confirmation',
+                  'Votre pass d’entrée',
                   style: context.text.titleMedium!.copyWith(fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -77,7 +77,7 @@ class AppointmentQrCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
-                  appointment.checkedIn ? 'Arrivée enregistrée' : 'Actif pour check-in',
+                  appointment.checkedIn ? 'Arrivée enregistrée' : 'Valable',
                   style: context.text.labelSmall!.copyWith(
                     color: appointment.checkedIn ? c.success : c.action,
                     fontWeight: FontWeight.bold,
@@ -113,7 +113,7 @@ class AppointmentQrCard extends StatelessWidget {
           const SizedBox(height: AppSpace.x4),
 
           Text(
-            'Présentez ce QR Code à l\'accueil de l\'hôpital lors de votre arrivée.',
+            'À présenter à l’accueil de l’hôpital.',
             style: context.text.bodySmall!.copyWith(
               color: c.inkSoft,
               fontWeight: FontWeight.w500,
@@ -150,7 +150,7 @@ class AppointmentQrCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Pass QR — #${appointment.id}',
+                  'Votre pass d’entrée',
                   style: context.text.titleLarge,
                 ),
                 const SizedBox(height: AppSpace.x2),

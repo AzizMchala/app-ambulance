@@ -18,6 +18,7 @@ abstract class AppointmentModificationJson {
       status: ModificationStatus.fromJson(json['status']! as String),
       hospitalResponse: json['hospitalResponse'] as String?,
       createdAt: DateTime.parse(json['createdAt']! as String).toLocal(),
+      patientName: json['patientName'] as String?,
       reviewedAt: json['reviewedAt'] != null
           ? DateTime.parse(json['reviewedAt']! as String).toLocal()
           : null,

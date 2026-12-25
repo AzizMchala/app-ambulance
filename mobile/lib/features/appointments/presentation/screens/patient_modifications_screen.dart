@@ -49,12 +49,7 @@ class _PatientModificationsScreenState extends ConsumerState<PatientModification
                   children: [
                     const SizedBox(height: AppSpace.x2),
                     Text(
-                      'Suivi des modifications',
-                      style: context.text.headlineLarge,
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      'Retrouvez ci-dessous l\'historique et le statut de vos demandes de modification soumises aux hôpitaux.',
+                      'Votre rendez-vous reste inchangé jusqu’à la réponse de l’hôpital.',
                       style: context.text.bodyMedium,
                     ),
                     const SizedBox(height: AppSpace.x6),

@@ -29,7 +29,7 @@ class HospitalStatisticsDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tableau de bord statistique'),
+        title: const Text('Statistiques'),
         actions: const [
           AccountMenuButton(),
           SizedBox(width: AppSpace.x2),
@@ -61,12 +61,12 @@ class HospitalStatisticsDashboardScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Statistiques d\'activité',
+                                'Activité',
                                 style: context.text.headlineLarge,
                               ),
                               const SizedBox(height: AppSpace.x1),
                               Text(
-                                'Analyse de l\'activité hospitalière et suivi des demandes de rendez-vous.',
+                                'Demandes, réponses et présences de l’année.',
                                 style: context.text.bodyMedium,
                               ),
                             ],

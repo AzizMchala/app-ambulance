@@ -26,7 +26,7 @@ class AppointmentDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Rendez-vous n° $appointmentId'),
+        title: const Text('Mon rendez-vous'),
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -107,7 +107,7 @@ class AppointmentDetailScreen extends ConsumerWidget {
               AppointmentQrCard(appointment: appointment),
 
               const SizedBox(height: AppSpace.x6),
-              SectionLabel('Établissement & Date'),
+              SectionLabel('Établissement et date'),
               AppCard(
                 child: Column(
                   children: [

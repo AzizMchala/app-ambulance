@@ -75,7 +75,7 @@ class _ReviewModificationSheetState extends State<ReviewModificationSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Décision sur la demande #${widget.request.id}',
+            'Votre réponse',
             style: context.text.headlineSmall,
           ),
           const SizedBox(height: AppSpace.x2),

@@ -58,11 +58,13 @@ class AppointmentModificationRequest {
     this.hospitalResponse,
     required this.createdAt,
     this.reviewedAt,
+    this.patientName,
   });
 
   final int id;
   final int appointmentId;
   final int patientId;
+  final String? patientName;
   final int hospitalId;
   final String hospitalName;
   final DateTime oldDate;

@@ -16,5 +16,4 @@
 4. Lancer le workflow **iOS vers TestFlight**, puis ajouter les testeurs internes dans App Store Connect.
 5. Installer TestFlight sur l'iPhone et ouvrir l'invitation.
 
-L'iPhone n'a pas de capteur de lumière accessible aux applications : la luminosité automatique du pass QR (E4) y est
-indisponible et l'écran l'indique.
+L'iPhone n'a pas de capteur de lumière accessible aux applications : la luminosité automatique du pass QR (E4) n'y est donc pas active.

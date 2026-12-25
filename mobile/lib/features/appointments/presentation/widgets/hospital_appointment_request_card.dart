@@ -38,7 +38,7 @@ class HospitalAppointmentRequestCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Demande #${appointment.id}',
+                  appointment.patientName ?? 'Demande n° ${appointment.id}',
                   style: context.text.titleSmall!.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -91,7 +91,7 @@ class HospitalAppointmentRequestCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Motif de consultation :',
+                  'Motif',
                   style: context.text.labelSmall!.copyWith(color: c.inkMuted),
                 ),
                 const SizedBox(height: 2),
@@ -102,8 +102,8 @@ class HospitalAppointmentRequestCard extends StatelessWidget {
                 if (appointment.additionalInfo != null && appointment.additionalInfo!.isNotEmpty) ...[
                   const SizedBox(height: AppSpace.x2),
                   Text(
-                    'Notes complémentaires : ${appointment.additionalInfo}',
-                    style: context.text.bodySmall!.copyWith(color: c.inkSoft, fontStyle: FontStyle.italic),
+                    '${appointment.additionalInfo}',
+                    style: context.text.bodySmall!.copyWith(color: c.inkSoft),
                   ),
                 ],
               ],
@@ -113,7 +113,7 @@ class HospitalAppointmentRequestCard extends StatelessWidget {
 
           Text(
             'Reçue : ${Formatters.relative(l, appointment.createdAt)}',
-            style: context.text.labelSmall!.copyWith(color: c.inkMuted, fontSize: 10),
+            style: context.text.labelSmall!.copyWith(color: c.inkMuted),
           ),
 
           if (isPending) ...[
@@ -166,7 +166,7 @@ class HospitalAppointmentRequestCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Refuser la demande #${appointment.id}',
+                'Refuser la demande',
                 style: context.text.titleMedium!.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: AppSpace.x2),

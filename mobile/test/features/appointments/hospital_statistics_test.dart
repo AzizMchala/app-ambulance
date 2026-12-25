@@ -79,7 +79,7 @@ void main() {
     );
     await settle(tester);
 
-    expect(find.text('Statistiques d\'activité'), findsOneWidget);
+    expect(find.text('Activité'), findsOneWidget);
     expect(find.text('TOTAL RDV'), findsOneWidget);
     expect(find.text('CONFIRMÉS'), findsOneWidget);
     expect(find.text('EN ATTENTE'), findsOneWidget);

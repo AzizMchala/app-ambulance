@@ -45,12 +45,7 @@ class HospitalModificationsScreen extends ConsumerWidget {
                   children: [
                     const SizedBox(height: AppSpace.x2),
                     Text(
-                      'Validation des modifications',
-                      style: context.text.headlineLarge,
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      'Examinez les demandes de changement de date ou de créneau soumises par les patients.',
+                      'Le rendez-vous actuel reste valable tant que vous n’avez pas répondu.',
                       style: context.text.bodyMedium,
                     ),
                     const SizedBox(height: AppSpace.x6),

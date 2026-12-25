@@ -24,6 +24,7 @@ abstract class AppointmentJson {
           : null,
       createdAt: DateTime.parse(json['createdAt']! as String).toLocal(),
       updatedAt: DateTime.parse(json['updatedAt']! as String).toLocal(),
+      patientName: json['patientName'] as String?,
     );
   }
 

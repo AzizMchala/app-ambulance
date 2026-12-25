@@ -78,17 +78,17 @@ void main() {
   testWidgets('affichage de l\'écran de création de rendez-vous', (tester) async {
     await pumpWidgetScreen(tester, const AppointmentCreateScreen());
 
-    expect(find.text('Nouvelle demande'), findsOneWidget);
-    expect(find.textContaining('1. ÉTABLISSEMENT'), findsOneWidget);
-    expect(find.textContaining('2. DATE'), findsOneWidget);
-    expect(find.textContaining('3. CRÉNEAU'), findsOneWidget);
+    expect(find.text('Prendre un rendez-vous'), findsOneWidget);
+    expect(find.textContaining('ÉTABLISSEMENT'), findsOneWidget);
+    expect(find.textContaining('DATE'), findsOneWidget);
+    expect(find.textContaining('CRÉNEAU'), findsOneWidget);
   });
 
   testWidgets('consultation des détails d\'un rendez-vous', (tester) async {
     await pumpWidgetScreen(tester, const AppointmentDetailScreen(appointmentId: 101));
 
-    expect(find.textContaining('Rendez-vous n° 101'), findsOneWidget);
-    expect(find.textContaining('ÉTABLISSEMENT & DATE'), findsOneWidget);
+    expect(find.textContaining('Mon rendez-vous'), findsOneWidget);
+    expect(find.textContaining('ÉTABLISSEMENT ET DATE'), findsOneWidget);
     expect(find.textContaining('DÉTAILS DE LA DEMANDE'), findsOneWidget);
     expect(find.text('Hôpital Habib Bourguiba'), findsWidgets);
   });

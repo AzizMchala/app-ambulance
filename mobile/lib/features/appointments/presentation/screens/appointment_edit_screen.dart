@@ -159,7 +159,7 @@ class _AppointmentEditScreenState extends ConsumerState<AppointmentEditScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Modifier le rendez-vous n° ${widget.appointmentId}'),
+        title: const Text('Modifier le rendez-vous'),
       ),
       body: SafeArea(
         child: switch (detailAsync) {
@@ -229,18 +229,14 @@ class _AppointmentEditScreenState extends ConsumerState<AppointmentEditScreen> {
             children: [
               const SizedBox(height: AppSpace.x2),
               const AmbientLightBadge(),
-              const SizedBox(height: AppSpace.x4),
 
-              Text('Modification du rendez-vous', style: context.text.headlineLarge),
-              const SizedBox(height: AppSpace.x2),
               Text(
-                'Établissement : ${appt.hospitalName} (${appt.department})',
+                '${appt.hospitalName}, ${appt.department}',
                 style: context.text.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: AppSpace.x6),
 
-              // 1. Modifier la date
-              SectionLabel('1. Nouvelle date'),
+              SectionLabel('Nouvelle date'),
               AppCard(
                 onTap: _pickDate,
                 child: Row(
@@ -271,9 +267,8 @@ class _AppointmentEditScreenState extends ConsumerState<AppointmentEditScreen> {
               ),
               const SizedBox(height: AppSpace.x6),
 
-              // 2. Modifier le créneau horaire
               SectionLabel(
-                '2. Créneau horaire',
+                'Créneau horaire',
                 trailing: _validationErrors.containsKey('timeSlot')
                     ? Text(
                         _validationErrors['timeSlot']!,
@@ -313,8 +308,7 @@ class _AppointmentEditScreenState extends ConsumerState<AppointmentEditScreen> {
               ),
               const SizedBox(height: AppSpace.x6),
 
-              // 3. Modifier le motif
-              SectionLabel('3. Motif de consultation'),
+              SectionLabel('Motif de consultation'),
               TextField(
                 controller: _reasonController,
                 maxLines: 3,
@@ -325,8 +319,7 @@ class _AppointmentEditScreenState extends ConsumerState<AppointmentEditScreen> {
               ),
               const SizedBox(height: AppSpace.x6),
 
-              // 4. Modifier les infos complémentaires
-              SectionLabel('4. Informations complémentaires'),
+              SectionLabel('Informations complémentaires'),
               TextField(
                 controller: _additionalInfoController,
                 maxLines: 2,

@@ -16,24 +16,24 @@ class AmbientLightBadge extends ConsumerWidget {
     final c = context.colors;
 
     final state = lightAsync.asData?.value ?? const LightSensorState.fallback();
+    // Sans capteur (iPhone), l'écran garde simplement son affichage normal.
+    if (!state.isAvailable) return const SizedBox.shrink();
 
     final (label, icon, bg, fg) = switch (state.level) {
       LightLevel.high => (
-          'Luminosité élevée (${state.lux} lx) — Mode haute lisibilité actif',
+          'Plein soleil (${state.lux} lx) : contraste renforcé',
           Icons.wb_sunny_rounded,
           c.actionTint,
           c.onActionTint,
         ),
       LightLevel.low => (
-          'Faible luminosité (${state.lux} lx) — Mode confort visuel',
+          'Peu de lumière (${state.lux} lx) : affichage adouci',
           Icons.nightlight_round,
           c.surfaceSunken,
           c.inkSoft,
         ),
       LightLevel.normal => (
-          state.isAvailable
-              ? 'Luminosité ambiante (${state.lux} lx) — Normale'
-              : 'Capteur de luminosité non disponible (Mode standard)',
+          'Luminosité normale (${state.lux} lx)',
           Icons.light_mode_outlined,
           c.surfaceSunken,
           c.inkMuted,
@@ -41,6 +41,7 @@ class AmbientLightBadge extends ConsumerWidget {
     };
 
     return Container(
+      margin: const EdgeInsets.only(bottom: AppSpace.x4),
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.x3, vertical: AppSpace.x2),
       decoration: BoxDecoration(
         color: bg,
