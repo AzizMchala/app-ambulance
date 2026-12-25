@@ -1,0 +1,57 @@
+# Compilation iOS sur un Mac de Codemagic, puis envoi vers TestFlight. Mise en place : docs/ios-testflight.md.
+workflows:
+  ios-testflight:
+    name: iOS vers TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    working_directory: mobile
+    integrations:
+      # Nom de la clé API App Store Connect enregistrée dans Codemagic.
+      app_store_connect: Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.urgencesmedicales.urgencesMedicales
+      groups:
+        # API_BASE_URL, APP_STORE_APPLE_ID, MAPTILER_KEY et, pour Google, GOOGLE_SERVER_CLIENT_ID + GOOGLE_IOS_CLIENT_ID.
+        - najd_ios
+      flutter: 3.50.1
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Vérifier la configuration
+        script: |
+          case "$API_BASE_URL" in
+            https://*) ;;
+            *) echo "API_BASE_URL doit être défini et commencer par https://." >&2; exit 1 ;;
+          esac
+      - name: Appliquer les profils de signature
+        script: xcode-project use-profiles
+      - name: Paquets Flutter
+        script: flutter pub get
+      - name: Connexion Google (facultative)
+        script: |
+          if [ -n "$GOOGLE_IOS_CLIENT_ID" ]; then
+            ID="${GOOGLE_IOS_CLIENT_ID%.apps.googleusercontent.com}"
+            echo "GOOGLE_IOS_URL_SCHEME = com.googleusercontent.apps.$ID" > ios/Flutter/GoogleLocal.xcconfig
+          fi
+      - name: Compiler l'IPA
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          flutter build ipa --release \
+            --build-name=1.0.0 \
+            --build-number="$((LATEST + 1))" \
+            --dart-define=APP_ENV=prod \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=MAPTILER_KEY="$MAPTILER_KEY" \
+            --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID" \
+            --dart-define=GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID" \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        # Les testeurs internes reçoivent la version sans relecture d'Apple.
+        submit_to_testflight: false

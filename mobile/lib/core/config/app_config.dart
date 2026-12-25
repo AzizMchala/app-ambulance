@@ -9,6 +9,9 @@ abstract final class AppConfig {
     defaultValue: '',
   );
 
+  /// Identifiant OAuth de l'application iOS (console Google). Sans lui, le bouton Google est masqué sur iPhone.
+  static const String googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
+
   /// Clé MapTiler (`config/secrets.local.json`, ignoré par Git). Sans elle, la carte utilise OpenStreetMap.
   static const String mapTilerKey = String.fromEnvironment('MAPTILER_KEY');
 

@@ -6,7 +6,7 @@ Application d'urgences médicales : le patient alerte, l'hôpital répond, l'amb
 |---|---|
 | `mobile/` | Application Flutter (Android, iOS) pour les patients, l'hôpital, les ambulanciers et l'administrateur |
 | `backend/` | API REST Node.js / Express 5, PostgreSQL (Sequelize) |
-| `docs/` | [Architecture](docs/architecture.md) · [Contrat API](docs/api-contract.md) · [Flotte](docs/ambulance-fleet.md) · [Ajouter un module](docs/integration.md) |
+| `docs/` | [Architecture](docs/architecture.md) · [Contrat API](docs/api-contract.md) · [Flotte](docs/ambulance-fleet.md) · [Ajouter un module](docs/integration.md) · [TestFlight](docs/ios-testflight.md) |
 
 ## Modules
 

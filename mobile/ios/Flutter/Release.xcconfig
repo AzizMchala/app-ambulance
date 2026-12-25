@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+// Identifiant iOS Google inversé, remplacé par GoogleLocal.xcconfig quand la connexion Google est configurée.
+GOOGLE_IOS_URL_SCHEME = com.urgencesmedicales.najdalerte
+#include? "GoogleLocal.xcconfig"

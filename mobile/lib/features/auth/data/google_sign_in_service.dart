@@ -33,16 +33,24 @@ class NativeGoogleSignInService implements GoogleSignInService {
         serverClientId: (!kIsWeb && AppConfig.googleServerClientId.isNotEmpty)
             ? AppConfig.googleServerClientId
             : null,
-        clientId: (kIsWeb && AppConfig.googleServerClientId.isNotEmpty)
-            ? AppConfig.googleServerClientId
-            : null,
+        clientId: switch (defaultTargetPlatform) {
+          _ when kIsWeb => _orNull(AppConfig.googleServerClientId),
+          TargetPlatform.iOS => _orNull(AppConfig.googleIosClientId),
+          _ => null,
+        },
       );
 
   final GoogleSignIn _googleSignIn;
 
+  static String? _orNull(String value) => value.isEmpty ? null : value;
+
+  /// Sur iPhone, le SDK Google arrête l'application s'il n'a pas d'identifiant iOS.
+  static bool get isSupported =>
+      kIsWeb || defaultTargetPlatform != TargetPlatform.iOS || AppConfig.googleIosClientId.isNotEmpty;
+
   @override
   Future<GoogleSignInCredentials?> signIn() async {
-    if (!kIsWeb && AppConfig.googleServerClientId.isEmpty) {
+    if (!isSupported || (!kIsWeb && AppConfig.googleServerClientId.isEmpty)) {
       throw const ApiFailure(
         status: 400,
         code: 'GOOGLE_NOT_CONFIGURED',
@@ -89,6 +97,7 @@ class NativeGoogleSignInService implements GoogleSignInService {
 
   @override
   Future<void> signOutSilently() async {
+    if (!isSupported) return;
     try {
       await _googleSignIn.signOut();
     } catch (_) {

@@ -14,6 +14,7 @@ import '../../../core/errors/failure_messages.dart';
 import '../../../core/theme/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
+import '../data/google_sign_in_service.dart';
 import 'guest_emergency_screen.dart';
 import 'session_controller.dart';
 import 'widgets/password_strength_field.dart';
@@ -474,36 +475,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
 
                                     const SizedBox(height: 22),
 
-                                    // Séparateur « Ou continuer avec ».
-                                    const Row(
-                                      children: [
-                                        Expanded(child: Divider(color: Color(0xFFE5E7EB), thickness: 1)),
-                                        Padding(
-                                          padding: EdgeInsets.symmetric(horizontal: 12),
-                                          child: Text(
-                                            'Ou continuer avec',
-                                            style: TextStyle(
-                                              fontFamily: 'InstrumentSans',
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w500,
-                                              color: Color(0xFF6B7280),
+                                    if (NativeGoogleSignInService.isSupported) ...[
+                                      // Séparateur « Ou continuer avec ».
+                                      const Row(
+                                        children: [
+                                          Expanded(child: Divider(color: Color(0xFFE5E7EB), thickness: 1)),
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(horizontal: 12),
+                                            child: Text(
+                                              'Ou continuer avec',
+                                              style: TextStyle(
+                                                fontFamily: 'InstrumentSans',
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                                color: Color(0xFF6B7280),
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        Expanded(child: Divider(color: Color(0xFFE5E7EB), thickness: 1)),
-                                      ],
-                                    ),
+                                          Expanded(child: Divider(color: Color(0xFFE5E7EB), thickness: 1)),
+                                        ],
+                                      ),
 
-                                    const SizedBox(height: 16),
+                                      const SizedBox(height: 16),
 
-                                    // Bouton Google blanc arrondi avec bordure fine.
-                                    _SocialLoginButton(
-                                      label: 'Google',
-                                      icon: const GoogleVectorIcon(size: 20),
-                                      onPressed: _busy ? null : _loginWithGoogle,
-                                    ),
-
-                                    const SizedBox(height: 22),
+                                      // Bouton Google blanc arrondi avec bordure fine.
+                                      _SocialLoginButton(
+                                        label: 'Google',
+                                        icon: const GoogleVectorIcon(size: 20),
+                                        onPressed: _busy ? null : _loginWithGoogle,
+                                      ),
+                                      const SizedBox(height: 22),
+                                    ],
 
                                     // Pied de carte : « Pas encore de compte ? S'inscrire ».
                                     Wrap(
