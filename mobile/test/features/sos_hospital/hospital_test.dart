@@ -132,7 +132,7 @@ void main() {
       hospital: FakeHospitalRepository([hospitalItem(5, SosStatus.pending), hospitalItem(6, SosStatus.accepted, name: 'Amel')]),
     );
     expect(find.text('Demandes SOS'), findsOneWidget);
-    expect(find.text('SOS'), findsNothing);
+    expect(find.text('Prévenir l’hôpital'), findsNothing);
     expect(find.textContaining('Demande n°'), findsNothing);
     // File « à traiter » : seulement la demande en attente, avec son compteur.
     expect(find.text('Sami Ben Ali'), findsOneWidget);

@@ -17,7 +17,21 @@ import 'package:urgences_medicales/features/triage/data/triage_repository.dart';
 import 'package:urgences_medicales/features/triage/data/voice_speech_service.dart';
 import 'package:urgences_medicales/features/triage/domain/voice_triage_result.dart';
 import 'package:urgences_medicales/features/triage/presentation/voice_triage_screen.dart';
+import 'package:urgences_medicales/core/services/location_service.dart';
+import 'package:urgences_medicales/features/appointments/presentation/providers/appointment_providers.dart';
+import 'package:urgences_medicales/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:urgences_medicales/features/reminders/data/local_notification_service.dart';
+import 'package:urgences_medicales/features/reminders/data/reminders_repository.dart';
+import 'package:urgences_medicales/features/reminders/presentation/widgets/medication_reminders_tab.dart';
+import 'package:urgences_medicales/features/sos/presentation/providers/sos_providers.dart';
 import 'package:urgences_medicales/l10n/app_localizations.dart';
+
+import '../../support/fake_appointment_repository.dart';
+import '../../support/fake_notification_repository.dart';
+import '../../support/fakes.dart' show FakeLocationService, FakeSosRepository;
+import '../appointments/appointment_domain_test.dart' show FakeAppointmentRemoteDataSource;
+import '../notifications/notification_test.dart' show FakeNotificationRemoteDataSource;
+import '../reminders/reminder_fakes.dart' show FakeNotifications, FakeRemindersRepository;
 
 class _FakeSpeechService implements VoiceSpeechService {
   bool started = false;
@@ -301,6 +315,12 @@ void main() {
           sessionControllerProvider.overrideWith(_MockSession.new),
           profileRepositoryProvider.overrideWithValue(_MockProfileRepo()),
           triageRepositoryProvider.overrideWithValue(_FakeTriageRepository()),
+          sosRepositoryProvider.overrideWithValue(FakeSosRepository()),
+          locationServiceProvider.overrideWithValue(FakeLocationService(serviceEnabled: false)),
+          appointmentRepositoryProvider.overrideWithValue(FakeAppointmentRepository(FakeAppointmentRemoteDataSource())),
+          notificationRepositoryProvider.overrideWithValue(FakeNotificationRepository(FakeNotificationRemoteDataSource())),
+          remindersRepositoryProvider.overrideWithValue(FakeRemindersRepository()),
+          localNotificationServiceProvider.overrideWithValue(FakeNotifications()),
         ],
         child: Consumer(
           builder: (context, ref, _) => MaterialApp(
@@ -344,20 +364,22 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
-    // Onglet Historique réservé au collègue (Module E2).
+    // Onglet Historique (E2).
     await tester.tap(find.text('Historique'));
     await tester.pumpAndSettle();
-    expect(find.text('Module E2 — À intégrer'), findsOneWidget);
     expect(find.text('SOS et historique'), findsOneWidget);
+    expect(find.text('Prévenir l’hôpital'), findsOneWidget);
 
-    // Onglet Rendez-vous réservé au collègue (Module E4).
+    // Onglet Rendez-vous (E4).
     await tester.tap(find.text('Rendez-vous'));
-    await tester.pumpAndSettle();
-    expect(find.text('Module E4 — À intégrer'), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Mes rendez-vous'), findsOneWidget);
 
-    // Onglet Rappels réservé au collègue (Module E5).
+    // Onglet Rappels (E5).
     await tester.tap(find.text('Rappels'));
-    await tester.pumpAndSettle();
-    expect(find.text('Module E5 — À intégrer'), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(MedicationRemindersTab), findsOneWidget);
   });
 }

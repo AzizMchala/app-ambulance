@@ -131,8 +131,8 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpSos(tester, location: '/sos', repo: FakeSosRepository());
 
-    expect(find.text('SOS'), findsOneWidget);
-    expect(find.text('Bonjour Aziz'), findsOneWidget);
+    expect(find.text('SOS et historique'), findsOneWidget);
+    expect(find.text('Prévenir l’hôpital'), findsOneWidget);
     expect(find.text('La localisation est désactivée'), findsOneWidget);
     expect(find.text('Aucune demande envoyée pour l\'instant.'), findsOneWidget);
   });

@@ -545,7 +545,7 @@ void main() {
       final next = await frame();
       expect(next, isNot(orderedEquals(first)));
       expect(
-        next.indexed.where((p) => p.$1 % 4 == 1 && p.$2 > 130).length,
+        next.indexed.where((p) => p.$1 % 4 == 0 && p.$2 > 150).length,
         greaterThan(30),
       );
       await t.pumpWidget(const SizedBox());
