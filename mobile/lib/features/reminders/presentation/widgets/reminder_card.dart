@@ -50,7 +50,6 @@ class ReminderCard extends StatelessWidget {
     final canConfirm = needsAction || status == DoseStatus.upcoming;
 
     return AppCard(
-      color: c.surfaceSunken,
       borderSide: BorderSide(color: status == DoseStatus.due ? c.action : c.line),
       padding: const EdgeInsets.all(AppSpace.x4),
       child: Column(

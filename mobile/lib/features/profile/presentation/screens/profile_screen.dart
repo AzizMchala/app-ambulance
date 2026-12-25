@@ -160,6 +160,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return Scaffold(
       body: SafeArea(
+        // Les autres onglets prolongent leur en-tête sous la barre d'état.
+        top: _navIndex == 0,
         child: switch (_navIndex) {
           0 => buildSosBody(),
           1 => const SosHomeScreen(),

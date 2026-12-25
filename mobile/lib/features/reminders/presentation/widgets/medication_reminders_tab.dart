@@ -7,6 +7,7 @@ import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/theme/widgets.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/account_menu.dart';
 import '../../data/accelerometer_snooze_service.dart';
 import '../../domain/medication_reminder.dart';
 import '../controllers/reminders_controller.dart';
@@ -168,13 +169,19 @@ class _MedicationRemindersTabState extends ConsumerState<MedicationRemindersTab>
         onRefresh: _reload,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(vertical: AppSpace.x4),
+          padding: const EdgeInsets.only(bottom: AppSpace.x10),
           children: [
+            _Header(reminders: list, now: now),
             ContentFrame(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Header(reminders: list, now: now),
+                  const SizedBox(height: AppSpace.x5),
+                  AppButton(
+                    label: 'Ajouter un rappel',
+                    icon: Icons.add_rounded,
+                    onPressed: () => ReminderFormSheet.show(context),
+                  ),
                   const _NotificationNotice(),
                   const SizedBox(height: AppSpace.x5),
                   if (list.isEmpty)
@@ -227,51 +234,13 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final due = reminders.where((r) => r.statusAt(now) == DoseStatus.due).length;
     final summary = switch (due) {
       0 => 'Aucune prise en attente',
       1 => '1 prise à confirmer',
       _ => '$due prises à confirmer',
     };
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.x4),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: AppColors.headerGradient(Theme.of(context).brightness),
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              IconBadge(icon: Icons.medication_rounded, background: c.action, foreground: c.onAction),
-              const SizedBox(width: AppSpace.x3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Rappels de médicaments', style: context.text.titleLarge),
-                    Text(summary, style: context.text.bodySmall!.copyWith(color: c.inkSoft)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.x4),
-          AppButton(
-            label: 'Ajouter un rappel',
-            icon: Icons.add_rounded,
-            compact: true,
-            onPressed: () => ReminderFormSheet.show(context),
-          ),
-        ],
-      ),
-    );
+    return ModuleHeader(title: 'Mes rappels', subtitle: summary, actions: const [AccountMenuButton()]);
   }
 }
 
