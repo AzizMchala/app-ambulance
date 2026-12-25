@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Palette « Carnet clair » adaptée au médical (partagée avec le module E2).
+/// Palette NAJD'ALERTE, commune à tous les modules.
 ///
-/// - Le décor reste calme : fond [canvas] gris chaud, surfaces blanches, encre [ink] marine presque noire.
-/// - [action] (bleu soigné) marque la navigation, la sélection et les liens.
-/// - [danger] (rouge) est réservé aux alertes critiques et actions destructives.
-/// - [success], [warning] et [info] ne servent qu'aux statuts.
+/// - Le décor reste calme : fond blanc, encre charbon [ink].
+/// - [action] (corail) marque la navigation, la sélection et les liens.
+/// - [danger] (rouge) est réservé aux alertes critiques et aux actions destructives.
+/// - [success] et [warning] ne servent qu'aux statuts.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({

@@ -107,23 +107,17 @@ class _AppointmentModificationRequestScreenState
     showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Soumettre la demande de modification ?'),
+        title: const Text('Envoyer la modification ?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Résumé du changement demandé :',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text('• Date : $oldDateStr ➔ $newDateStr'),
-            Text('• Créneau : ${_appointment!.timeSlot} ➔ $_selectedTimeSlot'),
-            Text('• Motif : $reason'),
+            Text('Date : $oldDateStr, puis $newDateStr'),
+            Text('Créneau : ${_appointment!.timeSlot}, puis $_selectedTimeSlot'),
+            Text('Motif : $reason'),
             const SizedBox(height: 12),
             const Text(
-              'Remarque : Le rendez-vous d\'origine reste valide tant que l\'hôpital n\'a pas validé cette demande.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+              'Le rendez-vous actuel reste valable jusqu’à la réponse de l’hôpital.',
             ),
           ],
         ),
@@ -134,7 +128,7 @@ class _AppointmentModificationRequestScreenState
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Soumettre la demande'),
+            child: const Text('Envoyer'),
           ),
         ],
       ),

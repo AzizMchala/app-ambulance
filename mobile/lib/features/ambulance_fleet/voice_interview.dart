@@ -364,9 +364,9 @@ class _VoiceState extends State<VoiceInterview> with WidgetsBindingObserver {
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(
+                leading: Icon(
                   Icons.check_circle_outline,
-                  color: Colors.teal,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
                 title: Text(
                   bodyStyles[entry.value] ??
