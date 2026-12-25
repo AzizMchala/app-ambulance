@@ -3,6 +3,7 @@ require('dotenv').config({ quiet: true });
 const { sequelize } = require('./config/database');
 const { migrate } = require('./db/migrate');
 const app = require('./app');
+const { startReminderScheduler } = require('./services/notificationService');
 const { ensureDefaultAdmin } = require('./services/seedAdmin');
 
 /** Prépare la base, écoute, et renvoie la fonction d'arrêt propre. */
@@ -20,7 +21,10 @@ async function startServer() {
   });
   console.log(`Serveur démarré sur http://localhost:${port}`);
 
+  const stopScheduler = startReminderScheduler();
+
   return async () => {
+    stopScheduler();
     await new Promise((resolve) => {
       server.close(resolve);
       server.closeIdleConnections();
