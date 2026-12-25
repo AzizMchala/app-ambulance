@@ -1,7 +1,7 @@
-# Contrat API — module E2
+# Contrat API
 
-Base : `/api`. JSON UTF-8, dates ISO 8601 en UTC. Toutes les routes sauf `/api/auth/login` et `/api/auth/register`
-exigent `Authorization: Bearer <jeton>`. Documentation interactive : `/swagger-ui.html`.
+Base : `/api`. JSON UTF-8, dates ISO 8601 en UTC. Toutes les routes, sauf la connexion, l'inscription,
+la réinitialisation du mot de passe et le triage vocal, exigent `Authorization: Bearer <jeton>`. Collection Postman : `backend/postman.json`.
 
 ## Erreurs (format unique)
 
@@ -29,6 +29,9 @@ exigent `Authorization: Bearer <jeton>`. Documentation interactive : `/swagger-u
 |---|---|---|
 | POST | `/api/auth/register` | `{fullName, email, password(8+)}` → **201** `{accessToken, tokenType, expiresAt, user}` |
 | POST | `/api/auth/login` | `{email, password}` → **200** même réponse |
+| POST | `/api/auth/google` | `{idToken}` → **200** même réponse |
+| POST | `/api/auth/forgot-password`, `/api/auth/reset-password` | code par e-mail, puis nouveau mot de passe |
+| POST | `/api/auth/biometric/enroll`, `/api/auth/biometric/login` | activer, puis se connecter (`DELETE …/enroll` : désactiver) |
 | GET | `/api/auth/me` | → `{id, fullName, email, role}` |
 
 ## SOS — patient (rôle PATIENT)
@@ -100,3 +103,62 @@ PENDING ─► ACCEPTED ─► IN_PROGRESS ─► COMPLETED
 ```
 
 Un client qui reçoit un statut inconnu l'affiche comme « Statut non reconnu » au lieu de le deviner.
+
+## Profil, contacts et triage (E1)
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| GET, PUT | `/api/profile` | PATIENT |
+| POST | `/api/profile/avatar` (multipart `avatar`) | PATIENT |
+| GET, POST | `/api/emergency-contacts` | PATIENT |
+| PUT, DELETE | `/api/emergency-contacts/{id}` | PATIENT |
+| POST | `/api/triage/voice` | tous, invité compris |
+| GET | `/api/triage`, `/api/triage/{id}` | ses propres triages |
+| GET, POST | `/api/admin/staff` | ADMIN |
+| PATCH | `/api/admin/staff/{id}/status` | ADMIN |
+
+## Ambulances et missions (E3)
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| GET | `/api/ambulances`, `/api/missions` | RESPONDER, PARAMEDIC, ADMIN |
+| GET | `/api/fleet` | instantané du parc, limité au véhicule de l'ambulancier |
+| GET | `/api/fleet/history/{clé QR}` | historique d'un véhicule |
+| POST | `/api/fleet/{action}` | voir [Flotte](ambulance-fleet.md) |
+
+## Rendez-vous et notifications (E4)
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| GET | `/api/hospitals`, `/api/hospitals/{id}/slots?department=&date=` | connecté |
+| GET, POST | `/api/appointments` | PATIENT |
+| GET, PUT | `/api/appointments/{id}` | PATIENT |
+| POST | `/api/appointments/{id}/cancel`, `/{id}/modifications` | PATIENT |
+| GET | `/api/appointments/modifications` | PATIENT |
+| GET | `/api/responder/appointments`, `/statistics`, `/modifications` | RESPONDER |
+| POST | `/api/responder/appointments/{id}/decision`, `/{id}/check-in`, `/verify-qr`, `/modifications/{id}/review` | RESPONDER |
+| PUT | `/api/responder/appointments/hospitals/{id}/schedule` | RESPONDER |
+| GET | `/api/responder/appointments/hospitals/{id}/blocked-slots` | RESPONDER |
+| POST, DELETE | `/api/responder/appointments/hospitals/blocked-slots[/{id}]` | RESPONDER |
+| GET, POST | `/api/notifications`, `/unread-count`, `/{id}/read`, `/read-all` | connecté |
+
+## Rappels (E5)
+
+| Méthode | Chemin |
+|---|---|
+| GET, POST | `/api/reminders` |
+| PUT, DELETE | `/api/reminders/{id}` |
+| POST | `/api/reminders/{id}/confirm-intake`, `/api/reminders/{id}/snooze` |
+
+## Équipage et rapports (E6)
+
+| Méthode | Chemin |
+|---|---|
+| GET, POST | `/api/crew-members` |
+| GET | `/api/crew-members/unassigned`, `/api/crew-members/ambulances` |
+| GET, PUT, DELETE | `/api/crew-members/{id}` |
+| GET, POST | `/api/ambulances/{id}/crew` (`DELETE …/crew/{memberId}`) |
+| GET, POST | `/api/reports` |
+| GET | `/api/reports/pending-missions`, `/api/reports/mission/{missionId}` |
+| GET, PUT, DELETE | `/api/reports/{id}` |
+| POST | `/api/reports/{id}/submit` |

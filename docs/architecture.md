@@ -1,40 +1,31 @@
-# Architecture du module E2
-
-## Vue d'ensemble
+# Architecture
 
 ```
-Flutter (logique métier, interactions, GPS)  ──HTTPS/JSON + JWT──►  Spring Boot (API REST, sécurité, persistance)  ──►  MySQL
+Flutter  ──HTTPS/JSON + JWT──►  API Node.js (Express 5)  ──Sequelize / SQL──►  PostgreSQL 17
 ```
 
-Flutter ne parle jamais directement à MySQL. Aucun mot de passe MySQL ni secret n'est présent dans l'application.
+L'application ne parle jamais directement à la base. Aucun secret serveur n'est présent dans Flutter.
 
-## Flutter — Feature-First + Clean Architecture légère
+## Application Flutter
 
 ```
-lib/
-  main.dart                     initialisation (dates fr, ProviderScope sans nouvel essai automatique)
-  app/                          PARTAGÉ : app.dart, router/ (routeur principal), theme/ (design system)
-  core/                         PARTAGÉ : config, constants, errors, network (Dio), services (GPS, jeton, carte, composeur), utils
-  shared/                       PARTAGÉ : widgets du design system, PageResult
-  l10n/                         textes (ARB, français ; prêt pour d'autres langues)
+mobile/lib/
+  main.dart          initialisation
+  app/               application, routeur principal, redirection par rôle
+  core/              configuration, erreurs, réseau (Dio), services, design system (theme/), marque (brand/)
+  l10n/              textes français (ARB)
   features/
-    auth/                       PARTAGÉ : connexion minimale (à enrichir par E1)
-    sos/                        MODULE E2
-      domain/      entities/ (SosRequest, SosLocation, SosStatus, SosDraft) · repositories/ (contrat) · usecases/
-      data/        datasources/ (appels HTTP) · models/ (JSON) · repositories/ (implémentation)
-      presentation/ controllers/ (Riverpod) · providers/ (injection) · screens/ · widgets/ · sos_routes.dart
-    sos_hospital/               MODULE E2 — espace hôpital (rôle RESPONDER)
-      domain/      HospitalSosItem, HospitalQueue (3 files), HospitalDecision · repository · usecases (DecideSos…)
-      data/        appels /api/responder/sos
-      presentation/ file (3 onglets, actualisation 15 s), fiche + décisions, hospital_routes.dart
+    auth/ profile/ triage/                E1   compte, profil, contacts, SOS 5 s, triage vocal
+    sos/ sos_hospital/                    E2   demande, suivi, file de l'hôpital
+    ambulance_fleet/                      E3   parc, missions, boussole
+    appointments/ notifications/          E4   rendez-vous, pass QR, notifications
+    reminders/                            E5   rappels, report par secousse
+    crew_management/ intervention_reports/ E6  équipage, carte orientée, rapports
+    admin/ staff/                              comptes du personnel, espace équipe
 ```
 
-Le routeur principal oriente chaque rôle : `PATIENT` → `/sos`, `RESPONDER` → `/hospital`, et interdit l'espace
-de l'autre rôle. L'espace hôpital réutilise les entités, la carte et la frise du module SOS (aucune duplication).
-
-Règles respectées : les écrans n'appellent jamais Dio ; les contrôleurs passent par les cas d'utilisation ;
-les cas d'utilisation ne connaissent que des interfaces (`SosRepository`, `LocationService`) ; toute erreur devient
-une `AppFailure` traduite en message par `failureMessage` (un seul endroit).
+Le SOS de 5 secondes (E1) ouvre le SMS et la feuille d'appel, puis prévient l'hôpital (E2) avec la position.
+Si l'envoi échoue, l'écran le dit et propose de réessayer : une alerte n'est « envoyée » qu'après la réponse du serveur.
 
 ### Décisions importantes
 
@@ -69,50 +60,38 @@ En cas d'échec réseau : message clair, nouvel essai possible (même clé d'ide
 
 ### Design system
 
-Inspiré de LammaPets (« Carnet clair ») : fond gris chaud `#F3F3F0`, surfaces blanches, encre marine `#0B1026`,
-bleu d'action `#2563B0`. Le rouge `#D93A40` est **réservé au SOS** et aux erreurs graves. Typographies Bricolage
-Grotesque (titres) et Instrument Sans (interface), licences OFL incluses. Jetons : `AppSpace`, `AppRadius`,
-`AppSize`, `AppMotion`, couleurs `context.colors`. Mode sombre prévu. Animations courtes, désactivées si le système
-demande de réduire les animations ; cibles tactiles ≥ 48 px ; libellés d'accessibilité sur le bouton SOS et les cartes.
+Corail `#EF533B`, charbon `#222222` et pêche, en-tête dégradé commun (`ModuleHeader`), typographie Instrument Sans.
+Jetons : `AppSpace`, `AppRadius`, `AppMotion`, `context.colors`, `context.text`. Mode sombre fourni.
+Les animations s'arrêtent si le système demande de les réduire.
 
-## Backend — Spring Boot
+## API Node.js
 
 ```
-com.urgences.api
-  config/   SecurityConfig (JWT HS256, rôles), JwtConfig, OpenApiConfig, SecurityProperties
-  common/   ApiException, GlobalExceptionHandler, ApiErrorResponse, PageResponse, JsonSecurityHandlers
-  user/     User, Role (PATIENT | RESPONDER), UserRepository
-  auth/     inscription, connexion, /me, compte secours de démonstration
-  sos/      domain/ (SosRequest, SosHistory, SosStatus, LocationSource) · SosService (patient) ·
-            ResponderSosService (secours) · dto/ · web/ (contrôleurs)
+backend/
+  server.js  app.js        démarrage, sécurité (helmet, limite des essais de connexion), routes, erreurs
+  routes/                  une route par ressource, rôles vérifiés avec requireRole
+  controllers/ services/   validation et règles métier
+  models/                  modèles Sequelize
+  db/migrations/           schéma SQL versionné, appliqué au démarrage
+  tests/                   tests HTTP sur une vraie base PostgreSQL temporaire
 ```
 
-- **Contrôle d'accès** : le patient est toujours celui du jeton ; toutes les lectures passent par
-  `findByIdAndPatientId` → une demande d'un autre patient répond **404** (son existence n'est pas révélée).
-- **Transitions de statut** centralisées dans `SosStatus.next()` ; chaque changement écrit une ligne `sos_history`.
-- **Concurrence** : verrou pessimiste sur le patient à la création, verrou optimiste (`@Version`) sur la demande.
-- **Schéma** versionné par Flyway (`V1__users_and_sos.sql`) avec contraintes CHECK (coordonnées valides et
-  appariées, au moins une localisation, statuts connus) et clés étrangères `ON DELETE CASCADE`.
+- **Accès** : le patient est toujours celui du jeton. La demande d'un autre patient répond 404.
+- **SOS** : une seule demande active par patient ; `clientRequestId` évite les doublons après une coupure réseau.
+- **Ambulances et rendez-vous** : des transactions et des index uniques empêchent deux affectations ou deux réservations simultanées.
+- **Mission** : son avancement fait évoluer le SOS du patient dans la même transaction.
+- **Rapport** : verrouillé après sa soumission.
+- **Journaux** : méthode, chemin et statut, sans donnée médicale ni jeton.
 
-### Modèle de données
+## Tables
 
-```
-users (id, full_name, email UNIQUE, password_hash, role, created_at)
-  1 ── n  sos_requests (id, patient_id FK, client_request_id, latitude, longitude, address, location_source,
-                        location_accuracy, location_captured_at, status, decision_message, created_at, updated_at, version)
-            1 ── n  sos_history (id, sos_request_id FK, old_status, new_status, description, changed_by_user_id FK, created_at)
-```
+| Migration | Contenu |
+|---|---|
+| `001` | comptes, profils, contacts d'urgence, triages |
+| `002` | demandes SOS et historique |
+| `003` | hôpitaux, gouvernorats, flotte, missions |
+| `004` | rendez-vous, créneaux bloqués, modifications, notifications |
+| `005` | rappels de médicaments |
+| `006` | équipage et rapports |
 
-Minimisation : seules la position au moment de l'alerte et l'adresse saisie sont conservées ; aucune trace GPS
-continue. La suppression d'un compte supprime ses alertes.
-
-## Hypothèses et limites (à valider avec l'équipe)
-
-- **Authentification partagée minimale** (e-mail + mot de passe, jeton 12 h, sans jeton de rafraîchissement) :
-  aucune n'existait. Elle est placée dans `features/auth` et `auth/` pour être reprise par E1, pas dupliquée.
-- **Rôle RESPONDER = hôpital** : l'espace hôpital minimal (file, décisions) est fourni dans E2 pour une
-  démonstration complète. E3/E6 (ambulances, équipe) pourront l'étendre ou ajouter leurs rôles.
-- Les comptes hôpital ne s'inscrivent pas eux-mêmes ; en attendant une administration des comptes, seul le compte
-  de démonstration (variables `URGENCES_DEV_RESPONDER_*`) existe.
-- Pas encore de limitation du nombre d'essais de connexion ni de notifications push : points prévus.
-- Numéro d'urgence : SAMU Tunisie **190** (ouverture du composeur uniquement).
+Une migration appliquée ne se modifie pas : ajouter le fichier suivant.

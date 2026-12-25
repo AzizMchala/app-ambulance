@@ -2,7 +2,7 @@ import '../config/app_config.dart';
 
 /// Fournisseur de tuiles de la carte, partagé par tous les modules (E2, E3…).
 ///
-/// - Avec `MAPTILER_KEY` (offre gratuite MapTiler, même configuration que LammaPets) : style « streets-v2 ».
+/// - Avec `MAPTILER_KEY` (offre gratuite MapTiler) : style « streets-v2 ».
 /// - Sans clé : tuiles OpenStreetMap standard, réservées au développement (politique d'usage OSM).
 abstract final class MapTiles {
   static bool get usesMapTiler => AppConfig.mapTilerKey.isNotEmpty;

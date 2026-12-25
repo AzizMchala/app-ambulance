@@ -32,7 +32,7 @@ class HospitalRemoteDataSource {
             'page': page,
             'size': size,
           },
-          // `status=PENDING&status=ACCEPTED` : format attendu par Spring pour une liste.
+          // `status=PENDING&status=ACCEPTED` : paramètre répété pour une liste.
           options: Options(listFormat: ListFormat.multi),
         );
         return PageResult.fromJson(_map(r.data), _item);

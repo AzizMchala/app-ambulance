@@ -30,7 +30,7 @@ const _datedSlot = 12;
 /// Jours programmés date par date. Android limite une application à 500 alarmes.
 const _datedDays = 28;
 
-/// Identifiant Android stable (31 bits) calculé depuis l'identifiant MongoDB.
+/// Identifiant Android stable (31 bits) calculé depuis l'identifiant du serveur.
 int notificationId(String reminderId, int slot) {
   var hash = 0x811c9dc5;
   for (final unit in reminderId.codeUnits) {

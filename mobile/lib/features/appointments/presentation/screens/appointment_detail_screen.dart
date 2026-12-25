@@ -2,18 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/widgets.dart';
-import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../core/theme/app_button.dart';
-import '../../../../core/theme/app_card.dart';
-import '../../../../core/theme/content_frame.dart';
-import '../../../../core/theme/state_views.dart';
-import '../../../../core/theme/status_pill.dart';
 import '../../domain/entities/appointment.dart';
 import '../appointments_paths.dart';
 import '../controllers/appointment_detail_controller.dart';
