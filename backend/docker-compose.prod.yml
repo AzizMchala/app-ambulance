@@ -1,0 +1,56 @@
+# Production, derrière Nginx en HTTPS : docker compose -f docker-compose.prod.yml up -d --build
+# Seule l'API écoute, en local. PostgreSQL n'a aucun port ouvert.
+name: najdalerte
+
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:${API_PORT:-8098}:8082"
+    environment:
+      PORT: 8082
+      NODE_ENV: production
+      TRUST_PROXY: 1
+      DATABASE_URL: postgres://urgences:${POSTGRES_PASSWORD:?à définir dans .env}@postgres:5432/urgences_medicales
+      JWT_SECRET: ${JWT_SECRET:?à définir dans .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
+      DEFAULT_ADMIN_EMAIL: ${DEFAULT_ADMIN_EMAIL:-admin@najdalerte.tn}
+      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:?à définir dans .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GMAIL_USER: ${GMAIL_USER:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - uploads:/app/public/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8082/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+    cpus: 1
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: urgences_medicales
+      POSTGRES_USER: urgences
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urgences -d urgences_medicales"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 512m
+    cpus: 1
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  uploads:

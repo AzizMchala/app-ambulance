@@ -3,6 +3,7 @@
 1. **Serveur** : l'API doit répondre en HTTPS sur une adresse publique. iOS refuse le HTTP, et `localhost` n'existe pas pour l'iPhone.
    Sur le serveur, `backend/.env` contient au minimum `POSTGRES_PASSWORD`, `JWT_SECRET`, `DEFAULT_ADMIN_PASSWORD`,
    `NODE_ENV=production` et `TRUST_PROXY=1` (derrière Nginx).
+   Lancer `docker compose -f docker-compose.prod.yml up -d --build`, puis faire pointer Nginx vers `127.0.0.1:8098`.
 2. **Apple** : créer l'identifiant `com.urgencesmedicales.urgencesMedicales`, puis la fiche de l'application dans App Store Connect.
 3. **Codemagic** : relier le dépôt et créer le groupe de variables `najd_ios` :
 
